@@ -15,13 +15,14 @@ departamentos-3d/
 │   ├── piso-limpio.json    # Geometría optimizada para el visor web
 │   ├── piso_cpu.bin        # Malla fantasma de referencia del escaneo
 │   └── index.html          # Visor interactivo del 2do Piso
-└── piso-3-3d/              # 3er Piso (4.76 m × 20.59 m, Alt. 2.75 m · Casco Estructural Base)
-    ├── build_model.py      # Generador paramétrico del casco estructural limpio del 3er Piso
+└── piso-3-3d/              # 3er Piso (4.76 m × 20.59 m, Alt. 2.75 m · Propuesta 2 Minidepartamentos)
+    ├── build_model.py      # Generador paramétrico del 3er Piso y propuesta de 2 minidepartamentos
+    ├── render_tour.py      # Script de recorrido cinematográfico EEVEE (1080p 30fps)
     ├── piso-limpio.blend   # Escena limpia de Blender 5.3
     ├── piso-limpio.glb     # Modelo GLTF 2.0 por capas
     ├── piso-limpio.json    # Geometría optimizada para el visor web
     ├── piso_cpu.bin        # Malla fantasma de referencia del escaneo
-    └── index.html          # Visor interactivo del 3er Piso
+    └── index.html          # Visor interactivo del 3er Piso con botón 🎬 Paseo Guiado
 ```
 
 ## Cómo abrir el visor completo en local

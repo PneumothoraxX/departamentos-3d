@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maqueta Limpia · Mi Piso (~4.76m × 20.6m libres)</title>
+  <title>Propuesta IA · 2 Minidepartamentos Luminosos</title>
   <link rel="icon" href="data:," />
   <style>
     :root {
       --bg: #151a24;
-      --panel: rgba(20, 25, 36, 0.92);
+      --panel: rgba(18, 23, 34, 0.92);
       --border: rgba(255, 255, 255, 0.14);
       --text: #eef2f8;
       --muted: #9ba7bd;
@@ -66,6 +66,11 @@
       font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
       background: rgba(61, 220, 151, 0.18); color: #8ef5c5; border: 1px solid rgba(61,220,151,0.38);
     }
+    .branch-pill {
+      font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 600;
+      padding: 2px 7px; border-radius: 6px;
+      background: rgba(167, 139, 250, 0.18); color: #d8c8ff; border: 1px solid rgba(167,139,250,0.4);
+    }
     .brand p { font-size: 11.5px; color: var(--muted); }
 
     .mode-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -91,6 +96,48 @@
     button.measure-active {
       background: var(--warn); color: #1b1100; border-color: var(--warn); font-weight: 700;
     }
+    button.tour-btn {
+      background: rgba(61, 220, 151, 0.16);
+      border-color: rgba(61, 220, 151, 0.48);
+      color: #a9f9d4;
+      font-weight: 600;
+    }
+    button.tour-btn.active {
+      background: var(--ok);
+      color: #061a11;
+      border-color: var(--ok);
+      font-weight: 700;
+    }
+    #tour-hud {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 26;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      min-width: min(560px, calc(100vw - 28px));
+      padding: 9px 14px;
+    }
+    #tour-hud.visible { display: flex; }
+    #tour-chapter {
+      font-size: 12px;
+      font-weight: 700;
+      color: #b9ffe0;
+      white-space: nowrap;
+    }
+    #tour-scrubber {
+      flex: 1;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+    #tour-time {
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      white-space: nowrap;
+    }
     a.btn-download {
       background: rgba(79, 156, 255, 0.16);
       border-color: rgba(79, 156, 255, 0.45);
@@ -102,26 +149,26 @@
     }
 
     #sidebar {
-      position: fixed; top: 82px; left: 12px; z-index: 20;
-      width: 288px; display: flex; flex-direction: column; gap: 10px;
-      max-height: calc(100vh - 148px); overflow-y: auto;
+      position: fixed; top: 76px; left: 12px; z-index: 20;
+      width: 278px; display: flex; flex-direction: column; gap: 7px;
+      max-height: calc(100vh - 134px); overflow-y: auto;
     }
     .section-title {
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.7px; color: var(--muted); margin-bottom: 7px;
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.7px; color: var(--muted); margin-bottom: 5px;
     }
-    .layer-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+    .layer-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 4px; }
     label.layer-row {
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 12.5px; cursor: pointer; padding: 5px 7px; border-radius: 7px;
+      font-size: 11.5px; cursor: pointer; padding: 2.5px 5px; border-radius: 5px;
       transition: background 0.12s ease;
     }
     label.layer-row:hover { background: rgba(255,255,255,0.06); }
-    .layer-left { display: flex; align-items: center; gap: 8px; }
-    .layer-left input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .layer-left { display: flex; align-items: center; gap: 7px; }
+    .layer-left input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
     .swatch {
       width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.35);
-      display: inline-block;
+      display: inline-block; flex-shrink: 0;
     }
 
     .control-row { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
@@ -131,7 +178,8 @@
       color: #8ec0ff; background: rgba(79,156,255,0.14); padding: 1px 7px; border-radius: 5px;
     }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .preset-grid button { font-size: 11.5px; padding: 6px 7px; justify-content: center; }
 
     #hud-bottom {
       position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 20;
@@ -150,7 +198,7 @@
     }
     .world-label {
       position: absolute; transform: translate(-50%, -50%);
-      padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+      padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
       background: rgba(15, 19, 28, 0.88); border: 1px solid rgba(255,255,255,0.22);
       color: #fff; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
     }
@@ -158,20 +206,26 @@
       background: #ffb347; color: #1a1000; border-color: #ffd28a; font-size: 12px;
     }
     .world-label.street {
-      background: rgba(61, 220, 151, 0.24); border-color: #3ddc97; color: #d4ffee;
+      background: rgba(61, 220, 151, 0.25); border-color: #3ddc97; color: #d4ffee;
     }
     .world-label.sky {
-      background: rgba(79, 195, 255, 0.22); border-color: #4fc3ff; color: #d6f2ff;
+      background: rgba(79, 195, 255, 0.24); border-color: #4fc3ff; color: #daf4ff;
+    }
+    .world-label.d1 {
+      background: rgba(251, 146, 60, 0.24); border-color: #fb923c; color: #ffedd5;
+    }
+    .world-label.d2 {
+      background: rgba(167, 139, 250, 0.24); border-color: #a78bfa; color: #ede9fe;
     }
     .world-label.zone {
-      background: rgba(150, 168, 198, 0.20); border-color: rgba(180,196,224,0.5); color: #e2eaf8;
+      background: rgba(148, 163, 184, 0.22); border-color: rgba(180,196,224,0.5); color: #e2eaf8;
     }
   </style>
 </head>
 <body>
   <div id="loader">
-    <div class="loader-title">Cargando Maqueta 3D Limpia…</div>
-    <div class="loader-sub" id="load-status">Preparando capas arquitectónicas…</div>
+    <div class="loader-title">Cargando Propuesta 3D · 2 Minidepartamentos…</div>
+    <div class="loader-sub" id="load-status">Preparando muros, mamparas y mobiliario…</div>
   </div>
 
   <img id="cpu-img" alt="" />
@@ -180,26 +234,27 @@
   <div id="topbar">
     <div class="card brand">
       <h1>
-        Maqueta Limpia · 3er Piso
-        <span class="badge">4.76 m × 20.59 m libres (~98 m² interiores)</span>
+        <span id="hdr-title">Propuesta IA · 2 Minidepartamentos</span>
+        <span class="branch-pill" id="hdr-branch">ai/2-minidepartamentos</span>
       </h1>
-      <p>Sin ruido interior · Muros rectos, 12 columnas simétricas, 2 tragaluces, escalera y pared en U</p>
+      <p id="hdr-summary">Depa 1 Frente Calle (~41 m²) + Depa 2 Doble Patio de Luz (~44 m²)</p>
     </div>
 
     <div class="card mode-group">
       <a class="btn-link" href="../index.html" title="Volver al selector de pisos">🏠 Edificio</a>
       <a class="btn-link" href="../piso-2-3d/index.html" title="Ir al 2do Piso">2️⃣ Piso 2</a>
+      <button id="btn-tour" class="tour-btn" title="Tecla T">🎬 Paseo Guiado (T)</button>
       <button id="btn-orbit" class="active" title="Tecla 1">🧊 1 · Maqueta 3D</button>
       <button id="btn-top" title="Tecla 2">📐 2 · Plano 2D</button>
-      <button id="btn-walk" title="Tecla 3">🚶 3 · Caminar Adentro (WASD)</button>
+      <button id="btn-walk" title="Tecla 3">🚶 3 · Caminar (WASD)</button>
       <button id="btn-measure" title="Tecla M">📏 Medir (M)</button>
-      <button id="btn-clear-m" style="display:none;">✕ Borrar medidas</button>
+      <button id="btn-clear-m" style="display:none;">✕ Borrar</button>
     </div>
   </div>
 
   <div id="sidebar">
     <div class="card">
-      <div class="section-title">Capas (Layers)</div>
+      <div class="section-title">Capas del Diseño (Layers)</div>
       <div class="layer-list" id="layers-container"></div>
 
       <div class="control-row">
@@ -218,37 +273,50 @@
       </label>
       <label class="layer-row">
         <span class="layer-left">
-          <input type="checkbox" id="chk-grid" checked />
+          <input type="checkbox" id="chk-grid" />
           <span>Cuadrícula 1m × 1m</span>
         </span>
       </label>
       <label class="layer-row">
         <span class="layer-left">
           <input type="checkbox" id="chk-labels" checked />
-          <span>Etiquetas y medidas</span>
+          <span>Etiquetas de ambientes y m²</span>
         </span>
       </label>
-      <label class="layer-row" title="Superpone el escaneo original semitransparente para verificar coincidencia">
+      <label class="layer-row">
         <span class="layer-left">
           <input type="checkbox" id="chk-ghost" />
           <span>👻 Verificar contra escaneo crudo</span>
         </span>
       </label>
 
-      <a class="btn-link btn-download" href="./piso-limpio.glb" download="piso-limpio.glb">
-        ⬇️ Descargar piso-limpio.glb (45 KB)
+      <a class="btn-link btn-download" href="./piso-limpio.glb" download="propuesta-2-minidepas.glb">
+        ⬇️ Descargar propuesta .GLB
+      </a>
+      <a class="btn-link btn-download" style="background:rgba(61,220,151,0.16);border-color:rgba(61,220,151,0.45);color:#b9ffe0;" href="./recorrido-tercer-piso.mp4" download="recorrido-tercer-piso.mp4">
+        🎬 Descargar Video .MP4 (1080p)
       </a>
     </div>
 
     <div class="card">
-      <div class="section-title">Vistas Rápidas</div>
+      <div class="section-title">Recorrido por Ambientes</div>
       <div class="preset-grid">
-        <button id="cam-iso">🏠 Vista general</button>
-        <button id="cam-inside">👁️ Interior (como Blender)</button>
-        <button id="cam-north">☀️ Fondo / Tragaluces</button>
-        <button id="cam-south">🏙️ Calle / Escalera</button>
+        <button id="cam-iso">🏠 Vista General</button>
+        <button id="cam-top">📐 Plano 2D</button>
+        <button id="cam-depa1">🏙️ Depa 1 (Calle)</button>
+        <button id="cam-depa2">🌿 Depa 2 (Patios)</button>
+        <button id="cam-walk1">🚶 Interior Depa 1</button>
+        <button id="cam-walk2">🚶 Interior Depa 2</button>
       </div>
     </div>
+  </div>
+
+  <div id="tour-hud" class="card">
+    <button id="btn-tour-play">⏸ Pausar</button>
+    <span id="tour-chapter">🪜 1/4 · Escalera Común</span>
+    <input type="range" id="tour-scrubber" min="0" max="48" step="0.05" value="0" />
+    <span id="tour-time">0:00 / 0:48</span>
+    <button id="btn-tour-stop" title="Salir del tour">✕</button>
   </div>
 
   <div id="hud-bottom">
@@ -269,33 +337,27 @@
       const loaderEl = document.getElementById('loader');
       const layersContainer = document.getElementById('layers-container');
 
-      // Pure CPU offscreen raster canvas -> DOM <img> (works 100% in Brave Wayland even when GPU <canvas> is dead!)
       const softCanvas = document.createElement('canvas');
       const softCtx = softCanvas.getContext('2d', { willReadFrequently: true });
 
       const perspCam = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.08, 150);
-      let orthoHalfH = 12.2;
+      let orthoHalfH = 11.8;
       const orthoCam = new THREE.OrthographicCamera(-10, 10, orthoHalfH, -orthoHalfH, 0.1, 100);
       let activeCam = perspCam;
       let viewMode = 'orbit';
 
       let clipHeight = 3.00;
       let showEdges = true;
-      let showGrid = true;
+      let showGrid = false;
       let showGhost = false;
       let dirty = true;
 
-      // Grid lines (1m major, 0.5m minor, at Y = 0.004)
-      const gridMajor = [], gridMinor = [];
-      for (let x = -2.5; x <= 2.501; x += 0.5) {
-        (Math.abs(x % 1) < 0.01 ? gridMajor : gridMinor).push([x, 0.006, -10.6, x, 0.006, 10.05]);
-      }
-      for (let z = -10.5; z <= 10.001; z += 0.5) {
-        (Math.abs(z % 1) < 0.01 ? gridMajor : gridMinor).push([-2.38, 0.006, z, 2.38, 0.006, z]);
-      }
+      const gridMajor = [];
+      for (let x = -2.0; x <= 2.001; x += 1.0) gridMajor.push([x, 0.025, -10.58, x, 0.025, 10.01]);
+      for (let z = -10.0; z <= 10.001; z += 1.0) gridMajor.push([-2.38, 0.025, z, 2.38, 0.025, z]);
 
-      // Labels
       const worldLabels = [];
+      const zoneMarkers = [];
       function addWorldLabel(pos3, text, cls = 'zone', persistent = true) {
         const el = document.createElement('div');
         el.className = 'world-label ' + cls;
@@ -303,56 +365,38 @@
         labelsLayer.appendChild(el);
         const item = { pos: pos3.clone(), el, persistent };
         worldLabels.push(item);
+        if (persistent) zoneMarkers.push(item);
         return item;
       }
 
-      const zoneMarkers = [
-        addWorldLabel(new THREE.Vector3(0, 1.4, 10.35), '🏙️ CALLE · Fachada Pared en U (4.76 m libres)', 'street'),
-        addWorldLabel(new THREE.Vector3(0, 1.5, -10.75), '🧱 FONDO · Colindancia (4.76 m libres)', 'zone'),
-        addWorldLabel(new THREE.Vector3(-2.08, 0.65, -2.12), '☀️ Tragaluz 1 (0.56 × 1.33 m)', 'sky'),
-        addWorldLabel(new THREE.Vector3(1.95, 0.65, -9.78), '☀️ Tragaluz 2 (0.86 × 1.60 m)', 'sky'),
-        addWorldLabel(new THREE.Vector3(1.88, 0.95, 6.75), '🪜 Escalera (0.98 × 3.08 m)', 'zone')
-      ];
-
-      // Clean CAD Layers + Three.js raycast meshes
-      const cadLayers = []; // { id, label, visible, baseRGB, verts, norms, tris, edges, rayMesh }
+      const cadLayers = [];
       const rayGroup = new THREE.Group();
-
-      // Optional Ghost Polycam Scan (loaded lazily only if user checks "Verificar contra escaneo crudo")
-      let ghostMesh = null;
-      let ghostLoading = false;
+      let ghostMesh = null, ghostLoading = false;
 
       async function loadCleanModel() {
         const resp = await fetch('./piso-limpio.json');
         const data = await resp.json();
 
+        if (data.meta) {
+          if (data.meta.title) document.getElementById('hdr-title').textContent = data.meta.title;
+          if (data.meta.branch) document.getElementById('hdr-branch').textContent = data.meta.branch;
+          if (data.meta.summary) document.getElementById('hdr-summary').textContent = data.meta.summary;
+        }
+        for (const lb of (data.labels || [])) {
+          addWorldLabel(new THREE.Vector3(lb.pos[0], lb.pos[1], lb.pos[2]), lb.text, lb.cls || 'zone', true);
+        }
+
         layersContainer.innerHTML = '';
         for (const lyr of data.layers) {
           const verts = new Float32Array(lyr.verts);
-          const norms = new Float32Array(lyr.norms);
           const tris = new Uint32Array(lyr.tris);
           const edges = new Float32Array(lyr.edges);
           const vCount = verts.length / 3;
-
-          // Pre-shade each triangle face using directional sunlight + hemisphere ambient!
-          // Sun from upper-front-right (street direction +Z, +Y, +X) so every wall/column/step has crisp studio contrast!
-          const sx = 0.40, sy = 0.78, sz = 0.48;
           const tCount = tris.length / 3;
-          const triColors = new Array(tCount);
-          const [br, bg, bb] = lyr.color;
-
-          for (let t = 0; t < tCount; t++) {
-            const ia = tris[t * 3] * 3;
-            const nx = norms[ia], ny = norms[ia + 1], nz = norms[ia + 2];
-            const sunDot = Math.max(0, nx * sx + ny * sy + nz * sz);
-            const hemi = 0.54 + 0.16 * ny; // top brighter, underside darker
-            // Slight side-to-side contrast so opposite walls (-X vs +X) differ clearly like Blender studio light!
-            const sideBias = nx * 0.06;
-            const light = Math.min(1.12, Math.max(0.32, hemi + sunDot * 0.34 + sideBias));
-            const r = Math.min(255, Math.round(br * light));
-            const g = Math.min(255, Math.round(bg * light));
-            const b = Math.min(255, Math.round(bb * light));
-            triColors[t] = `rgb(${r},${g},${b})`;
+          const triColors = lyr.triColors;
+          const triIsGlass = new Uint8Array(tCount);
+          for (let i = 0; i < tCount; i++) {
+            triIsGlass[i] = triColors[i].startsWith('rgba(') ? 1 : 0;
           }
 
           const rGeom = new THREE.BufferGeometry();
@@ -361,13 +405,13 @@
           const rayMesh = new THREE.Mesh(rGeom, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
           rayGroup.add(rayMesh);
 
+          const [br, bg, bb] = lyr.color;
           const rec = {
             id: lyr.id,
             label: lyr.label,
             visible: lyr.defaultVisible !== false,
-            baseRGB: lyr.color,
             vCount, tCount,
-            verts, norms, tris, triColors, edges,
+            verts, tris, triColors, triIsGlass, edges,
             projX: new Float32Array(vCount),
             projY: new Float32Array(vCount),
             camZ: new Float32Array(vCount),
@@ -376,7 +420,6 @@
           };
           cadLayers.push(rec);
 
-          // Layer UI row
           const row = document.createElement('label');
           row.className = 'layer-row';
           row.innerHTML = `
@@ -412,7 +455,6 @@
           const vCount = dv.getUint32(0, true);
           const tCount = dv.getUint32(4, true);
           const rawVerts = new Float32Array(buf, 8, vCount * 3);
-          // Apply same -0.0190 rad straightening around Y so ghost scan matches orthogonal CAD walls!
           const ct = Math.cos(-0.0190), st = Math.sin(-0.0190);
           const verts = new Float32Array(vCount * 3);
           for (let i = 0; i < vCount; i++) {
@@ -430,22 +472,17 @@
             tris[i * 3 + 1] = dv.getUint32(base + 4, true);
             tris[i * 3 + 2] = dv.getUint32(base + 8, true);
             const r = dv.getUint8(base + 12), g = dv.getUint8(base + 13), b = dv.getUint8(base + 14);
-            colors[i] = `rgba(${r},${g},${b},0.42)`;
+            colors[i] = `rgba(${r},${g},${b},0.38)`;
           }
           ghostMesh = {
             vCount, tCount, verts, tris, colors,
-            projX: new Float32Array(vCount),
-            projY: new Float32Array(vCount),
-            camZ: new Float32Array(vCount),
-            valid: new Uint8Array(vCount)
+            projX: new Float32Array(vCount), projY: new Float32Array(vCount),
+            camZ: new Float32Array(vCount), valid: new Uint8Array(vCount)
           };
           dirty = true;
-        } finally {
-          ghostLoading = false;
-        }
+        } finally { ghostLoading = false; }
       }
 
-      // High-speed Depth-Sorted CAD + Edge Software Rasterizer -> DOM <img>
       const pvMat = new THREE.Matrix4();
       function renderFrame() {
         if (!dirty) return;
@@ -458,10 +495,9 @@
           softCanvas.height = H;
         }
 
-        // Studio gradient background (like Blender dark viewport)
         const grad = softCtx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, '#1e2534');
-        grad.addColorStop(1, '#121620');
+        grad.addColorStop(0, '#1c2434');
+        grad.addColorStop(1, '#111620');
         softCtx.fillStyle = grad;
         softCtx.fillRect(0, 0, W, H);
 
@@ -469,8 +505,6 @@
         pvMat.multiplyMatrices(activeCam.projectionMatrix, activeCam.matrixWorldInverse);
         const e = pvMat.elements;
         const mv = activeCam.matrixWorldInverse.elements;
-        const camPos = activeCam.position;
-        const isOrtho = activeCam.isOrthographicCamera;
 
         function projectPt(x, y, z) {
           const cw = e[3] * x + e[7] * y + e[11] * z + e[15];
@@ -480,20 +514,14 @@
           const ny = (e[1] * x + e[5] * y + e[9] * z + e[13]) * invW;
           const nz = (e[2] * x + e[6] * y + e[10] * z + e[14]) * invW;
           if (nz < -1.05 || nz > 1.05) return null;
-          return [
-            (nx * 0.5 + 0.5) * W,
-            (-ny * 0.5 + 0.5) * H,
-            mv[2] * x + mv[6] * y + mv[10] * z + mv[14]
-          ];
+          return [(nx * 0.5 + 0.5) * W, (-ny * 0.5 + 0.5) * H, mv[2] * x + mv[6] * y + mv[10] * z + mv[14]];
         }
 
-        // Collect all visible triangles AND architectural edges into one unified Z-sorted draw list
-        // so closer walls naturally occlude edges behind them (true hidden-line removal!)
-        const drawList = []; // { z, type: 0=tri | 1=edge, ... }
+        const drawList = [];
 
         for (const lyr of cadLayers) {
           if (!lyr.visible) continue;
-          const { vCount, tCount, verts, norms, tris, triColors, edges, projX, projY, camZ, valid } = lyr;
+          const { vCount, tCount, verts, tris, triColors, triIsGlass, edges, projX, projY, camZ, valid } = lyr;
 
           for (let i = 0; i < vCount; i++) {
             const x = verts[i * 3], y = verts[i * 3 + 1], z = verts[i * 3 + 2];
@@ -503,7 +531,7 @@
             const invW = 1.0 / cw;
             const nx = (e[0] * x + e[4] * y + e[8] * z + e[12]) * invW;
             const ny = (e[1] * x + e[5] * y + e[9] * z + e[13]) * invW;
-            if (nx < -1.4 || nx > 1.4 || ny < -1.4 || ny > 1.4) { valid[i] = 0; continue; }
+            if (nx < -1.45 || nx > 1.45 || ny < -1.45 || ny > 1.45) { valid[i] = 0; continue; }
             projX[i] = (nx * 0.5 + 0.5) * W;
             projY[i] = (-ny * 0.5 + 0.5) * H;
             camZ[i] = mv[2] * x + mv[6] * y + mv[10] * z + mv[14];
@@ -513,25 +541,26 @@
           for (let t = 0; t < tCount; t++) {
             const a = tris[t * 3], b = tris[t * 3 + 1], c = tris[t * 3 + 2];
             if (!(valid[a] & valid[b] & valid[c])) continue;
-
-            // Back-face culling in 2D screen space (CCW screen winding check!)
             const ax = projX[a], ay = projY[a];
             const bx = projX[b], by = projY[b];
             const cx = projX[c], cy = projY[c];
-            // Screen Y is downward, so front-facing CCW in 3D projects to (bx-ax)*(cy-ay) - (by-ay)*(cx-ax) < 0
+            const isGlass = triIsGlass[t];
             const cross = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-            if (cross >= 0) continue;
+            if (!isGlass && cross >= 0) continue;
+            if (isGlass && Math.abs(cross) < 0.2) continue;
 
-            const zAvg = (camZ[a] + camZ[b] + camZ[c]) * 0.333333;
             drawList.push({
-              z: zAvg,
-              type: 0,
+              z: (camZ[a] + camZ[b] + camZ[c]) * 0.333333,
+              type: isGlass ? 2 : 0,
               ax, ay, bx, by, cx, cy,
               col: triColors[t]
             });
           }
 
           if (showEdges) {
+            const isFurn = lyr.id.startsWith('Muebles');
+            const edgeCol = isFurn ? 'rgba(20, 24, 34, 0.42)' : 'rgba(18, 23, 33, 0.68)';
+            const edgeW = isFurn ? 0.85 : 1.05;
             for (let i = 0; i < edges.length; i += 6) {
               let x1 = edges[i], y1 = edges[i + 1], z1 = edges[i + 2];
               let x2 = edges[i + 3], y2 = edges[i + 4], z2 = edges[i + 5];
@@ -543,20 +572,18 @@
                 const f = (clipHeight - y1) / (y2 - y1);
                 x2 = x1 + (x2 - x1) * f; z2 = z1 + (z2 - z1) * f; y2 = clipHeight;
               }
-              // Subdivide long edges into ~0.6m chunks so Z-occlusion against columns/walls is accurate!
               const len = Math.hypot(x2 - x1, y2 - y1, z2 - z1);
-              const segs = Math.max(1, Math.ceil(len / 0.6));
+              const segs = Math.max(1, Math.ceil(len / 0.75));
               for (let s = 0; s < segs; s++) {
                 const t0 = s / segs, t1 = (s + 1) / segs;
                 const p1 = projectPt(x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0, z1 + (z2 - z1) * t0);
                 const p2 = projectPt(x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1, z1 + (z2 - z1) * t1);
                 if (p1 && p2) {
                   drawList.push({
-                    z: (p1[2] + p2[2]) * 0.5 + 0.06, // tiny front bias so edge sits cleanly on its own surface
+                    z: (p1[2] + p2[2]) * 0.5 + 0.06,
                     type: 1,
                     x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
-                    col: 'rgba(18, 23, 33, 0.72)',
-                    w: 1.15
+                    col: edgeCol, w: edgeW
                   });
                 }
               }
@@ -564,32 +591,25 @@
           }
         }
 
-        // Floor 1m x 1m metric grid segments (depth-sorted right on the floor Y=0.006!)
         if (showGrid) {
-          const addGridSegs = (list, col, w) => {
-            for (const g of list) {
-              const len = Math.hypot(g[3] - g[0], g[5] - g[2]);
-              const segs = Math.max(1, Math.ceil(len / 0.8));
-              for (let s = 0; s < segs; s++) {
-                const t0 = s / segs, t1 = (s + 1) / segs;
-                const p1 = projectPt(g[0] + (g[3] - g[0]) * t0, g[1], g[2] + (g[5] - g[2]) * t0);
-                const p2 = projectPt(g[0] + (g[3] - g[0]) * t1, g[1], g[2] + (g[5] - g[2]) * t1);
-                if (p1 && p2) {
-                  drawList.push({
-                    z: (p1[2] + p2[2]) * 0.5 + 0.04,
-                    type: 1,
-                    x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
-                    col, w
-                  });
-                }
+          for (const g of gridMajor) {
+            const len = Math.hypot(g[3] - g[0], g[5] - g[2]);
+            const segs = Math.max(1, Math.ceil(len / 1.0));
+            for (let s = 0; s < segs; s++) {
+              const t0 = s / segs, t1 = (s + 1) / segs;
+              const p1 = projectPt(g[0] + (g[3] - g[0]) * t0, g[1], g[2] + (g[5] - g[2]) * t0);
+              const p2 = projectPt(g[0] + (g[3] - g[0]) * t1, g[1], g[2] + (g[5] - g[2]) * t1);
+              if (p1 && p2) {
+                drawList.push({
+                  z: (p1[2] + p2[2]) * 0.5 + 0.04,
+                  type: 1, x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+                  col: 'rgba(65, 96, 150, 0.38)', w: 0.9
+                });
               }
             }
-          };
-          addGridSegs(gridMinor, 'rgba(70, 86, 115, 0.24)', 0.7);
-          addGridSegs(gridMajor, 'rgba(65, 92, 138, 0.45)', 1.0);
+          }
         }
 
-        // Optional ghost raw scan overlay (decimated for speed)
         if (showGhost && ghostMesh) {
           const gm = ghostMesh;
           for (let i = 0; i < gm.vCount; i++) {
@@ -614,7 +634,6 @@
           }
         }
 
-        // Sort far-to-near (more negative camZ first)
         drawList.sort((a, b) => a.z - b.z);
 
         softCtx.lineJoin = 'round';
@@ -624,7 +643,7 @@
           if (d.type === 0) {
             softCtx.fillStyle = d.col;
             softCtx.strokeStyle = d.col;
-            softCtx.lineWidth = 1.15;
+            softCtx.lineWidth = 1.1;
             softCtx.beginPath();
             softCtx.moveTo(d.ax, d.ay);
             softCtx.lineTo(d.bx, d.by);
@@ -650,7 +669,6 @@
           }
         }
 
-        // Draw measurement segments on top
         softCtx.strokeStyle = '#ffb347';
         softCtx.lineWidth = 2.6;
         for (const s of measureSegments) {
@@ -672,14 +690,185 @@
         cpuImg.src = softCanvas.toDataURL('image/jpeg', 0.92);
       }
 
-      // Camera Controllers
-      const orbit = { target: new THREE.Vector3(0, 0.7, -0.3), yaw: -0.68, pitch: 0.66, dist: 19.2 };
-      const walk = { pos: new THREE.Vector3(0, 1.62, 7.8), yaw: 0, pitch: -0.04 };
+      // Cameras & Presets
+      const orbit = { target: new THREE.Vector3(0, 0.7, -0.3), yaw: -0.68, pitch: 0.72, dist: 19.8 };
+      const walk = { pos: new THREE.Vector3(-0.6, 1.58, 3.8), yaw: Math.PI, pitch: -0.05 };
+
+      // =======================================================================
+      // 🎬 CINEMATIC GUIDED TOUR (Identical 48s path to render_tour.py)
+      // =======================================================================
+      const TOUR_DURATION = 48.0;
+      const TOUR_WAYPOINTS = [
+        [ 0.0, [ 1.89, -0.35,  7.90], [ 1.86,  0.65,  5.30], true,  19.0],
+        [ 3.0, [ 1.89,  0.68,  6.50], [ 1.84,  1.38,  4.65], true,  19.0],
+        [ 5.6, [ 1.84,  1.56,  5.08], [ 1.68,  1.50,  3.80], true,  19.0],
+        [ 7.2, [ 1.76,  1.56,  4.56], [ 0.30,  1.48,  4.56], true,  19.0],
+        [ 9.0, [ 0.52,  1.56,  4.56], [-1.45,  1.32,  5.15], true,  19.0],
+        [11.4, [ 0.16,  1.56,  5.85], [-1.25,  1.28,  7.45], true,  19.0],
+        [13.8, [ 0.05,  1.54,  7.55], [-0.10,  1.32,  9.75], true,  19.0],
+        [16.2, [-0.15,  1.54,  8.05], [-1.35,  1.25,  5.55], true,  19.0],
+        [18.6, [ 0.24,  1.56,  4.85], [ 0.18,  1.40,  2.35], true,  19.0],
+        [20.4, [ 0.25,  1.56,  2.48], [-1.50,  1.25,  2.58], true,  19.0],
+        [21.7, [ 0.52,  1.56,  1.82], [ 0.25,  1.35,  0.65], true,  19.0],
+        [23.2, [ 0.22,  1.52,  0.76], [-1.35,  1.05,  0.22], true,  19.0],
+        [24.8, [ 0.20,  1.52,  0.68], [-1.20,  1.05, -1.08], true,  19.0],
+        [26.2, [ 0.52,  1.56,  1.95], [ 0.52,  1.48,  4.56], true,  19.0],
+        [27.4, [ 0.55,  1.56,  4.56], [ 1.78,  1.48,  4.56], true,  19.0],
+        [28.6, [ 1.78,  1.56,  4.48], [ 1.80,  1.46,  1.00], true,  19.0],
+        [30.8, [ 1.82,  1.56, -0.85], [ 1.80,  1.44, -2.50], true,  19.0],
+        [32.4, [ 1.68,  1.56, -2.05], [-1.40,  1.20, -2.40], true,  19.0],
+        [34.4, [ 1.32,  1.54, -3.10], [-1.15,  1.18, -2.45], true,  19.0],
+        [36.4, [ 1.20,  1.54, -4.55], [-1.40,  1.15, -5.15], true,  19.0],
+        [38.0, [ 1.02,  1.56, -5.95], [ 1.25,  1.25, -7.85], true,  19.0],
+        [39.1, [-0.06,  1.56, -6.30], [-0.25,  1.30, -8.20], true,  19.0],
+        [40.5, [-0.18,  1.50, -7.55], [-1.05,  0.98, -9.48], true,  19.0],
+        [42.2, [-0.05,  1.48, -8.95], [ 1.35,  1.08, -9.85], true,  19.0],
+        [43.5, [-1.80,  4.80, -8.60], [-0.15,  0.70, -3.20], false, 24.0],
+        [46.2, [-8.80, 10.60, -7.40], [ 0.00,  0.50, -0.30], false, 30.0],
+        [48.0, [-9.40, 11.00, -5.40], [ 0.00,  0.50, -0.30], false, 31.0]
+      ];
+      const TOUR_TS = TOUR_WAYPOINTS.map((w) => w[0]);
+      const TOUR_POS = TOUR_WAYPOINTS.map((w) => w[1]);
+      const TOUR_LOOK = TOUR_WAYPOINTS.map((w) => w[2]);
+
+      let tourActive = false;
+      let tourPlaying = false;
+      let tourTime = 0.0;
+      const tourCamPos = new THREE.Vector3();
+      const tourCamLook = new THREE.Vector3();
+      let tourFov = 54;
+
+      function sampleHermite3(pts, ts, t) {
+        const tc = Math.max(ts[0], Math.min(ts[ts.length - 1], t));
+        const n = ts.length;
+        let idx = n - 2;
+        for (let i = 0; i < n - 1; i++) {
+          if (ts[i] <= tc && tc <= ts[i + 1]) { idx = i; break; }
+        }
+        const dt = Math.max(1e-6, ts[idx + 1] - ts[idx]);
+        const u = (tc - ts[idx]) / dt;
+        const out = [0, 0, 0];
+        for (let k = 0; k < 3; k++) {
+          const p1 = pts[idx][k], p2 = pts[idx + 1][k];
+          let m1 = idx > 0 ? 0.5 * ((p2 - p1) / dt + (p1 - pts[idx - 1][k]) / Math.max(1e-6, ts[idx] - ts[idx - 1])) * dt : (p2 - p1);
+          let m2 = (idx + 2 < n) ? 0.5 * ((pts[idx + 2][k] - p2) / Math.max(1e-6, ts[idx + 2] - ts[idx + 1]) + (p2 - p1) / dt) * dt : (p2 - p1);
+          const delta = p2 - p1;
+          if (delta === 0) { m1 = 0; m2 = 0; }
+          else {
+            if (m1 * delta < 0) m1 = 0;
+            if (m2 * delta < 0) m2 = 0;
+            const maxM = 2.2 * Math.abs(delta);
+            m1 = Math.max(-maxM, Math.min(maxM, m1));
+            m2 = Math.max(-maxM, Math.min(maxM, m2));
+          }
+          const u2 = u * u, u3 = u2 * u;
+          out[k] = (2 * u3 - 3 * u2 + 1) * p1 + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2 + (u3 - u2) * m2;
+        }
+        return { vec: out, idx, u };
+      }
+
+      function formatSec(s) {
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60);
+        return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+      }
+
+      function getTourChapter(t) {
+        if (t < 7.4) return '🪜 1/4 · Subiendo Escalera Común';
+        if (t < 28.0) return '🏙️ 2/4 · Depa 1 (Cocina, Sala, Balcón y Dormitorio)';
+        if (t < 42.3) return '🌿 3/4 · Depa 2 (Doble Patio de Luz y Suite)';
+        return '🦅 4/4 · Toma Aérea General';
+      }
+
+      function applyTourFrame(t) {
+        tourTime = Math.max(0, Math.min(TOUR_DURATION, t));
+        const pRes = sampleHermite3(TOUR_POS, TOUR_TS, tourTime);
+        const lRes = sampleHermite3(TOUR_LOOK, TOUR_TS, tourTime);
+        tourCamPos.set(pRes.vec[0], pRes.vec[1], pRes.vec[2]);
+        tourCamLook.set(lRes.vec[0], lRes.vec[1], lRes.vec[2]);
+
+        const roofVis = TOUR_WAYPOINTS[pRes.idx][3] && (tourTime < 42.4);
+        setTechoVisible(roofVis);
+        if (roofVis && clipHeight < 3.00) setClipHeight(3.05);
+        else if (!roofVis && clipHeight > 3.00) setClipHeight(3.00);
+
+        const f0 = TOUR_WAYPOINTS[pRes.idx][4];
+        const f1 = TOUR_WAYPOINTS[Math.min(TOUR_WAYPOINTS.length - 1, pRes.idx + 1)][4];
+        const focalMm = f0 + (f1 - f0) * pRes.u;
+        const aspect = window.innerWidth / window.innerHeight;
+        // Convert 36mm full-frame horizontal focal length to Three.js vertical FOV in degrees
+        const sensorH = 36.0 / Math.max(1.2, aspect);
+        tourFov = THREE.MathUtils.radToDeg(2 * Math.atan(sensorH / (2 * focalMm)));
+
+        // Sync walk / orbit states seamlessly so pausing hands over exact camera pose!
+        walk.pos.copy(tourCamPos);
+        const dx = tourCamLook.x - tourCamPos.x;
+        const dy = tourCamLook.y - tourCamPos.y;
+        const dz = tourCamLook.z - tourCamPos.z;
+        const horiz = Math.hypot(dx, dz) || 1e-5;
+        walk.yaw = Math.atan2(-dx, -dz);
+        walk.pitch = Math.atan2(dy, horiz);
+        orbit.target.copy(tourCamLook);
+        orbit.dist = Math.max(3.0, tourCamPos.distanceTo(tourCamLook));
+        orbit.yaw = Math.atan2(tourCamPos.x - tourCamLook.x, tourCamPos.z - tourCamLook.z);
+        orbit.pitch = Math.max(0.1, Math.min(1.48, Math.asin((tourCamPos.y - tourCamLook.y) / orbit.dist)));
+
+        document.getElementById('tour-chapter').textContent = getTourChapter(tourTime);
+        document.getElementById('tour-scrubber').value = tourTime.toFixed(2);
+        document.getElementById('tour-time').textContent = `${formatSec(tourTime)} / ${formatSec(TOUR_DURATION)}`;
+        updateCameras();
+      }
+
+      function pauseTourForManualControl() {
+        if (!tourActive) return;
+        tourPlaying = false;
+        document.getElementById('btn-tour-play').textContent = '▶ Continuar';
+        perspCam.fov = 54;
+        viewMode = tourTime < 42.4 ? 'walk' : 'orbit';
+        document.getElementById('btn-tour').classList.remove('active');
+        document.getElementById('btn-walk').classList.toggle('active', viewMode === 'walk');
+        document.getElementById('btn-orbit').classList.toggle('active', viewMode === 'orbit');
+      }
+
+      function startOrToggleTour(fromStart = false) {
+        if (!tourActive || fromStart || tourTime >= TOUR_DURATION - 0.05) {
+          tourActive = true;
+          tourPlaying = true;
+          if (fromStart || tourTime >= TOUR_DURATION - 0.05) tourTime = 0.0;
+        } else {
+          tourPlaying = !tourPlaying;
+        }
+        viewMode = 'tour';
+        document.getElementById('tour-hud').classList.add('visible');
+        document.getElementById('btn-tour').classList.toggle('active', tourPlaying);
+        document.getElementById('btn-orbit').classList.remove('active');
+        document.getElementById('btn-top').classList.remove('active');
+        document.getElementById('btn-walk').classList.remove('active');
+        document.getElementById('btn-tour-play').textContent = tourPlaying ? '⏸ Pausar' : '▶ Continuar';
+        applyTourFrame(tourTime);
+      }
+
+      function stopTour() {
+        tourActive = false;
+        tourPlaying = false;
+        perspCam.fov = 54;
+        document.getElementById('tour-hud').classList.remove('visible');
+        document.getElementById('btn-tour').classList.remove('active');
+        setMode(tourTime < 42.4 ? 'walk' : 'orbit');
+      }
 
       function updateCameras() {
         const aspect = window.innerWidth / window.innerHeight;
-        if (viewMode === 'orbit') {
+        if (viewMode === 'tour') {
           activeCam = perspCam;
+          perspCam.fov = tourFov;
+          perspCam.aspect = aspect;
+          perspCam.updateProjectionMatrix();
+          perspCam.position.copy(tourCamPos);
+          perspCam.lookAt(tourCamLook);
+        } else if (viewMode === 'orbit') {
+          activeCam = perspCam;
+          perspCam.fov = 54;
           perspCam.aspect = aspect;
           perspCam.updateProjectionMatrix();
           const cp = Math.cos(orbit.pitch);
@@ -701,6 +890,7 @@
           orthoCam.lookAt(orbit.target.x, 0, orbit.target.z);
         } else if (viewMode === 'walk') {
           activeCam = perspCam;
+          perspCam.fov = 54;
           perspCam.aspect = aspect;
           perspCam.updateProjectionMatrix();
           perspCam.position.copy(walk.pos);
@@ -725,6 +915,12 @@
       }
 
       function setMode(mode) {
+        if (mode !== 'tour' && tourActive) {
+          tourActive = false;
+          tourPlaying = false;
+          document.getElementById('tour-hud').classList.remove('visible');
+          document.getElementById('btn-tour').classList.remove('active');
+        }
         viewMode = mode;
         document.getElementById('btn-orbit').classList.toggle('active', mode === 'orbit');
         document.getElementById('btn-top').classList.toggle('active', mode === 'top');
@@ -748,26 +944,36 @@
       function applyPreset(name) {
         if (name === 'top') {
           orbit.target.set(0, 0, -0.3);
-          orthoHalfH = 11.8;
+          orthoHalfH = 11.4;
           setMode('top');
-        } else if (name === 'inside') {
-          // Exact perspective like the user's Blender screenshot!
-          walk.pos.set(0.0, 1.60, 7.6);
-          walk.yaw = 0.0;
-          walk.pitch = -0.04;
+          setClipHeight(2.45);
+        } else if (name === 'depa1') {
+          setMode('orbit');
+          orbit.target.set(-0.3, 0.7, 5.2);
+          orbit.yaw = -0.58; orbit.pitch = 0.70; orbit.dist = 11.2;
+          setClipHeight(2.80);
+        } else if (name === 'depa2') {
+          setMode('orbit');
+          orbit.target.set(-0.1, 0.7, -5.6);
+          orbit.yaw = -0.62; orbit.pitch = 0.72; orbit.dist = 11.6;
+          setClipHeight(2.80);
+        } else if (name === 'walk1') {
+          // Inside Depa 1 looking straight towards Living Room + Street Balcony glass!
+          walk.pos.set(-0.55, 1.56, 3.90);
+          walk.yaw = Math.PI;
+          walk.pitch = -0.05;
           setMode('walk');
-        } else if (name === 'north') {
-          setMode('orbit');
-          orbit.target.set(0, 0.7, -5.8);
-          orbit.yaw = -0.58; orbit.pitch = 0.62; orbit.dist = 11.0;
-        } else if (name === 'south') {
-          setMode('orbit');
-          orbit.target.set(0, 0.7, 6.8);
-          orbit.yaw = -0.62; orbit.pitch = 0.60; orbit.dist = 9.5;
+        } else if (name === 'walk2') {
+          // Inside Depa 2 Living Room looking straight into the lush Central Glass Patio & Dining!
+          walk.pos.set(0.35, 1.56, -6.30);
+          walk.yaw = Math.PI - 0.25;
+          walk.pitch = -0.05;
+          setMode('walk');
         } else {
           setMode('orbit');
           orbit.target.set(0, 0.6, -0.3);
-          orbit.yaw = -0.68; orbit.pitch = 0.66; orbit.dist = 19.2;
+          orbit.yaw = -0.68; orbit.pitch = 0.72; orbit.dist = 19.8;
+          setClipHeight(3.00);
         }
         updateCameras();
       }
@@ -784,7 +990,10 @@
         updateHoverRay(e);
         if (!isDragging) return;
         const dx = e.clientX - prevX, dy = e.clientY - prevY;
-        if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+        if (Math.abs(dx) + Math.abs(dy) > 3) {
+          dragMoved = true;
+          if (viewMode === 'tour') pauseTourForManualControl();
+        }
         prevX = e.clientX; prevY = e.clientY;
 
         const isPan = dragBtn === 2 || dragBtn === 1 || e.shiftKey || viewMode === 'top';
@@ -816,6 +1025,7 @@
       window.addEventListener('wheel', (e) => {
         if (e.target.closest('.card')) return;
         e.preventDefault();
+        if (viewMode === 'tour') pauseTourForManualControl();
         const factor = e.deltaY > 0 ? 1.1 : 0.91;
         if (viewMode === 'top') orthoHalfH = Math.max(2.0, Math.min(24.0, orthoHalfH * factor));
         else if (viewMode === 'orbit') orbit.dist = Math.max(2.0, Math.min(45.0, orbit.dist * factor));
@@ -828,8 +1038,10 @@
         keys[e.code] = true;
         if (e.key === '1') applyPreset('iso');
         if (e.key === '2') applyPreset('top');
-        if (e.key === '3') applyPreset('inside');
-        if (e.key === 'm' || e.key === 'M') toggleMeasure();
+        if (e.key === '3') applyPreset('walk1');
+        if (e.key === 't' || e.key === 'T') startOrToggleTour();
+        if (e.key === ' ' && tourActive) { e.preventDefault(); startOrToggleTour(); }
+        if (e.key === 'm' || e.key === 'M') { if (viewMode === 'tour') pauseTourForManualControl(); toggleMeasure(); }
       });
       window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -912,9 +1124,31 @@
       });
 
       // UI Bindings
+      document.getElementById('btn-tour').addEventListener('click', () => startOrToggleTour(true));
+      document.getElementById('btn-tour-play').addEventListener('click', () => {
+        if (!tourActive) startOrToggleTour(true);
+        else {
+          tourPlaying = !tourPlaying;
+          viewMode = 'tour';
+          document.getElementById('btn-tour').classList.toggle('active', tourPlaying);
+          document.getElementById('btn-walk').classList.remove('active');
+          document.getElementById('btn-orbit').classList.remove('active');
+          document.getElementById('btn-tour-play').textContent = tourPlaying ? '⏸ Pausar' : '▶ Continuar';
+          applyTourFrame(tourTime);
+        }
+      });
+      document.getElementById('btn-tour-stop').addEventListener('click', () => stopTour());
+      document.getElementById('tour-scrubber').addEventListener('input', (e) => {
+        tourActive = true;
+        tourPlaying = false;
+        viewMode = 'tour';
+        document.getElementById('btn-tour').classList.remove('active');
+        document.getElementById('btn-tour-play').textContent = '▶ Continuar';
+        applyTourFrame(parseFloat(e.target.value));
+      });
       document.getElementById('btn-orbit').addEventListener('click', () => applyPreset('iso'));
       document.getElementById('btn-top').addEventListener('click', () => applyPreset('top'));
-      document.getElementById('btn-walk').addEventListener('click', () => applyPreset('inside'));
+      document.getElementById('btn-walk').addEventListener('click', () => applyPreset('walk1'));
       document.getElementById('btn-measure').addEventListener('click', () => toggleMeasure());
 
       document.getElementById('clip-slider').addEventListener('input', (e) => setClipHeight(parseFloat(e.target.value)));
@@ -931,18 +1165,20 @@
       });
 
       document.getElementById('cam-iso').addEventListener('click', () => applyPreset('iso'));
-      document.getElementById('cam-inside').addEventListener('click', () => applyPreset('inside'));
-      document.getElementById('cam-north').addEventListener('click', () => applyPreset('north'));
-      document.getElementById('cam-south').addEventListener('click', () => applyPreset('south'));
+      document.getElementById('cam-top').addEventListener('click', () => applyPreset('top'));
+      document.getElementById('cam-depa1').addEventListener('click', () => applyPreset('depa1'));
+      document.getElementById('cam-depa2').addEventListener('click', () => applyPreset('depa2'));
+      document.getElementById('cam-walk1').addEventListener('click', () => applyPreset('walk1'));
+      document.getElementById('cam-walk2').addEventListener('click', () => applyPreset('walk2'));
 
       window.addEventListener('resize', () => updateCameras());
 
       function checkHash() {
-        const m = location.hash.match(/view=([a-z]+)/);
-        applyPreset(m ? m[1] : 'iso');
+        const m = location.hash.match(/view=([a-z0-9]+)/);
+        if (m && m[1] === 'tour') startOrToggleTour(true);
+        else applyPreset(m ? m[1] : 'iso');
       }
       window.addEventListener('hashchange', checkHash);
-      checkHash();
 
       let lastT = performance.now();
       function animate(now) {
@@ -955,7 +1191,20 @@
         const moveRight = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
         const moveUp = (keys['KeyE'] ? 1 : 0) - (keys['KeyQ'] ? 1 : 0);
 
+        if (tourActive && tourPlaying && !(moveFwd || moveRight || moveUp)) {
+          tourTime += dt;
+          if (tourTime >= TOUR_DURATION) {
+            applyTourFrame(TOUR_DURATION);
+            tourPlaying = false;
+            document.getElementById('btn-tour').classList.remove('active');
+            document.getElementById('btn-tour-play').textContent = '↺ Repetir';
+          } else {
+            applyTourFrame(tourTime);
+          }
+        }
+
         if (moveFwd || moveRight || moveUp) {
+          if (viewMode === 'tour') pauseTourForManualControl();
           if (viewMode === 'walk') {
             const fwd = new THREE.Vector3(-Math.sin(walk.yaw), 0, -Math.cos(walk.yaw));
             const right = new THREE.Vector3(Math.cos(walk.yaw), 0, -Math.sin(walk.yaw));
