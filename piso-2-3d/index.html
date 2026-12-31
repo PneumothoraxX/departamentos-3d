@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2do Piso · Maqueta Real Verificada (piso2_maqueta)</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #151a24;
+      --panel: rgba(18, 23, 34, 0.92);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #eef2f8;
+      --muted: #9ba7bd;
+      --accent: #4f9cff;
+      --warn: #ffb347;
+      --ok: #3ddc97;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+    #cpu-img {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 2;
+      object-fit: fill;
+      pointer-events: none;
+    }
+    #loader {
+      position: fixed; inset: 0; z-index: 50;
+      background: radial-gradient(circle at center, #1d263b 0%, #0e121b 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; transition: opacity 0.25s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .loader-title { font-size: 17px; font-weight: 600; }
+    .loader-sub { font-size: 13px; color: var(--muted); }
+
+    #topbar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 25;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; pointer-events: none; flex-wrap: nowrap;
+    }
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      pointer-events: auto;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand h1 { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .branch-pill {
+      font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 600;
+      padding: 2px 7px; border-radius: 6px;
+      background: rgba(61, 220, 151, 0.18); color: #9cf8cf; border: 1px solid rgba(61,220,151,0.42);
+    }
+    .brand p { font-size: 11.5px; color: var(--muted); }
+
+    .mode-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    button, a.btn-link {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    button:hover, a.btn-link:hover {
+      background: rgba(255, 255, 255, 0.14); border-color: rgba(255,255,255,0.28);
+    }
+    button.active {
+      background: var(--accent); color: #081120; border-color: var(--accent); font-weight: 700;
+    }
+    button.variant-active {
+      background: rgba(61, 220, 151, 0.22); color: #b9ffe0; border-color: #3ddc97; font-weight: 700;
+    }
+    button.measure-active {
+      background: var(--warn); color: #1b1100; border-color: var(--warn); font-weight: 700;
+    }
+    a.btn-download {
+      background: rgba(79, 156, 255, 0.16);
+      border-color: rgba(79, 156, 255, 0.45);
+      color: #b7d7ff;
+      font-weight: 600;
+      justify-content: center;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    #sidebar {
+      position: fixed; top: 76px; left: 12px; z-index: 20;
+      width: 286px; display: flex; flex-direction: column; gap: 7px;
+      max-height: calc(100vh - 134px); overflow-y: auto;
+    }
+    .section-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.7px; color: var(--muted); margin-bottom: 5px;
+    }
+    .variant-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 7px;
+    }
+    .variant-bar button { justify-content: center; font-size: 11.2px; padding: 6px 6px; }
+    .layer-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 4px; }
+    label.layer-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; cursor: pointer; padding: 2.5px 5px; border-radius: 5px;
+      transition: background 0.12s ease;
+    }
+    label.layer-row:hover { background: rgba(255,255,255,0.06); }
+    .layer-left { display: flex; align-items: center; gap: 7px; }
+    .layer-left input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+    .swatch {
+      width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.35);
+      display: inline-block; flex-shrink: 0;
+    }
+
+    .control-row { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .val-pill {
+      font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 600;
+      color: #8ec0ff; background: rgba(79,156,255,0.14); padding: 1px 7px; border-radius: 5px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .preset-grid button { font-size: 11.5px; padding: 6px 7px; justify-content: center; }
+
+    #hud-bottom {
+      position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none;
+      gap: 10px; flex-wrap: wrap;
+    }
+    #coords-box {
+      font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted);
+      display: flex; gap: 14px; align-items: center;
+    }
+    #coords-box strong { color: var(--text); }
+    #help-hint { font-size: 12px; color: var(--muted); }
+
+    #labels-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden;
+    }
+    .world-label {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      background: rgba(15, 19, 28, 0.88); border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    }
+    .world-label.measure {
+      background: #ffb347; color: #1a1000; border-color: #ffd28a; font-size: 12px;
+    }
+    .world-label.street {
+      background: rgba(61, 220, 151, 0.25); border-color: #3ddc97; color: #d4ffee;
+    }
+    .world-label.sky {
+      background: rgba(79, 195, 255, 0.24); border-color: #4fc3ff; color: #daf4ff;
+    }
+    .world-label.d1 {
+      background: rgba(251, 146, 60, 0.24); border-color: #fb923c; color: #ffedd5;
+    }
+    .world-label.d2 {
+      background: rgba(167, 139, 250, 0.24); border-color: #a78bfa; color: #ede9fe;
+    }
+    .world-label.zone {
+      background: rgba(148, 163, 184, 0.22); border-color: rgba(180,196,224,0.5); color: #e2eaf8;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-title">Cargando 2do Piso [P2] (Sin Muebles)…</div>
+    <div class="loader-sub" id="load-status">Preparando arquitectura limpia…</div>
+  </div>
+
+  <img id="cpu-img" alt="" />
+  <div id="labels-layer"></div>
+
+  <div id="topbar">
+    <div class="card brand">
+      <h1>
+        <span id="hdr-title">2do Piso · Maqueta Real Verificada</span>
+        <span class="branch-pill" id="hdr-branch">piso2_maqueta</span>
+      </h1>
+      <p id="hdr-summary">20.00 m × 5.00 m · Alt. 2.37 m · Divisiones, muros, tragaluces y escaleras reales</p>
+    </div>
+
+    <div class="card mode-group">
+      <a class="btn-link" href="../index.html" title="Volver al selector de pisos">🏠 Edificio</a>
+      <a class="btn-link" href="../piso-3-3d/index.html" title="Ir al 3er Piso">3️⃣ Piso 3</a>
+      <button id="btn-orbit" class="active" title="Tecla 1">🧊 1 · Maqueta 3D</button>
+      <button id="btn-top" title="Tecla 2">📐 2 · Plano 2D</button>
+      <button id="btn-walk" title="Tecla 3">🚶 3 · Caminar (WASD)</button>
+      <button id="btn-measure" title="Tecla M">📏 Medir (M)</button>
+      <button id="btn-clear-m" style="display:none;">✕ Borrar</button>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div class="card">
+      <div id="variant-wrap" style="display:none;">
+        <div class="section-title">Comparar Distribución (Sin Muebles)</div>
+        <div class="variant-bar">
+          <button id="btn-var-prop" class="variant-active">✨ Propuesta Familiar</button>
+          <button id="btn-var-exist">🏛️ Estado Actual P2</button>
+        </div>
+      </div>
+
+      <div class="section-title">Capas Arquitectónicas</div>
+      <div class="layer-list" id="layers-container"></div>
+
+      <div class="control-row">
+        <div class="row-between">
+          <span>Corte de altura</span>
+          <span class="val-pill" id="clip-val">2.40 m</span>
+        </div>
+        <input type="range" id="clip-slider" min="0.4" max="2.65" step="0.03" value="2.40" />
+      </div>
+
+      <label class="layer-row" style="margin-top:4px;">
+        <span class="layer-left">
+          <input type="checkbox" id="chk-edges" checked />
+          <span>Bordes arquitectónicos (CAD)</span>
+        </span>
+      </label>
+      <label class="layer-row">
+        <span class="layer-left">
+          <input type="checkbox" id="chk-grid" />
+          <span>Cuadrícula 1m × 1m</span>
+        </span>
+      </label>
+      <label class="layer-row">
+        <span class="layer-left">
+          <input type="checkbox" id="chk-labels" checked />
+          <span>Etiquetas de ambientes y m²</span>
+        </span>
+      </label>
+      <label class="layer-row">
+        <span class="layer-left">
+          <input type="checkbox" id="chk-ghost" />
+          <span>👻 Verificar contra escaneo P2 (sin muebles)</span>
+        </span>
+      </label>
+
+      <a class="btn-link btn-download" href="./piso-limpio.glb" download="piso2-maqueta-limpia.glb">
+        ⬇️ Descargar maqueta .GLB
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Recorrido por Ambientes</div>
+      <div class="preset-grid">
+        <button id="cam-iso">🏠 Vista Isométrica</button>
+        <button id="cam-top">📐 Plano 2D</button>
+        <button id="cam-social">🏛️ Sala · Escaleras</button>
+        <button id="cam-priv">🛏️ Zona A · B · C</button>
+        <button id="cam-walk1">🚶 Caminar Sala</button>
+        <button id="cam-walk2">🚶 Caminar Amb. A</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud-bottom">
+    <div class="card" id="help-hint">
+      <strong>Ratón:</strong> Izq = Rotar · Der (o Shift+Izq) = Mover · Rueda = Zoom · <strong>WASD:</strong> Caminar
+    </div>
+    <div class="card" id="coords-box">
+      <span>Cursor: <strong id="cur-xyz">—</strong></span>
+      <span id="measure-hint" style="color:#ffb347; display:none;">Haz clic en 2 puntos para medir</span>
+    </div>
+  </div>
+
+  <script src="./three.min.js"></script>
+  <script>
+    (() => {
+      const cpuImg = document.getElementById('cpu-img');
+      const labelsLayer = document.getElementById('labels-layer');
+      const loaderEl = document.getElementById('loader');
+      const layersContainer = document.getElementById('layers-container');
+
+      const softCanvas = document.createElement('canvas');
+      const softCtx = softCanvas.getContext('2d', { willReadFrequently: true });
+
+      const perspCam = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.08, 150);
+      let orthoHalfH = 11.8;
+      const orthoCam = new THREE.OrthographicCamera(-10, 10, orthoHalfH, -orthoHalfH, 0.1, 100);
+      let activeCam = perspCam;
+      let viewMode = 'orbit';
+
+      let clipHeight = 2.40;
+      let showEdges = true;
+      let showGrid = false;
+      let showGhost = false;
+      let showLabels = true;
+      let currentVariant = 'propuesta';
+      let dirty = true;
+
+      const gridMajor = [];
+      for (let x = -10.0; x <= 10.001; x += 1.0) gridMajor.push([x, 0.02, -2.5, x, 0.02, 2.5]);
+      for (let z = -2.5; z <= 2.501; z += 1.0) gridMajor.push([-10.0, 0.02, z, 10.0, 0.02, z]);
+
+      const worldLabels = [];
+      const zoneMarkers = [];
+      function addWorldLabel(pos3, text, cls = 'zone', persistent = true, variant = 'all') {
+        const el = document.createElement('div');
+        el.className = 'world-label ' + cls;
+        el.textContent = text;
+        labelsLayer.appendChild(el);
+        const item = { pos: pos3.clone(), el, persistent, variant };
+        worldLabels.push(item);
+        if (persistent) zoneMarkers.push(item);
+        return item;
+      }
+
+      function refreshLabelVisibility() {
+        for (const m of zoneMarkers) {
+          const matchVar = m.variant === 'all' || m.variant === currentVariant;
+          m.el.style.display = (showLabels && matchVar) ? 'block' : 'none';
+        }
+      }
+
+      const cadLayers = [];
+      const rayGroup = new THREE.Group();
+      let ghostMesh = null, ghostLoading = false;
+
+      function setLayerVisible(id, vis) {
+        const rec = cadLayers.find((l) => l.id === id);
+        if (!rec) return;
+        rec.visible = vis;
+        rec.rayMesh.visible = vis;
+        if (rec.checkbox) rec.checkbox.checked = vis;
+      }
+
+      function applyVariant(v) {
+        currentVariant = v;
+        const bProp = document.getElementById('btn-var-prop');
+        const bExist = document.getElementById('btn-var-exist');
+        if (bProp && bExist) {
+          bProp.classList.toggle('variant-active', v === 'propuesta');
+          bExist.classList.toggle('variant-active', v === 'existente');
+        }
+        if (v === 'propuesta') {
+          setLayerVisible('Muros_Nuevos', true);
+          setLayerVisible('Ventanas_Puertas', true);
+          setLayerVisible('Muros_Existentes', false);
+        } else {
+          setLayerVisible('Muros_Nuevos', false);
+          setLayerVisible('Ventanas_Puertas', false);
+          setLayerVisible('Muros_Existentes', true);
+        }
+        refreshLabelVisibility();
+        dirty = true;
+      }
+
+      async function loadCleanModel() {
+        const resp = await fetch('./piso-limpio.json');
+        const data = await resp.json();
+
+        if (data.meta) {
+          if (data.meta.title) document.getElementById('hdr-title').textContent = data.meta.title;
+          if (data.meta.branch) document.getElementById('hdr-branch').textContent = data.meta.branch;
+          if (data.meta.summary) document.getElementById('hdr-summary').textContent = data.meta.summary;
+        }
+        for (const lb of (data.labels || [])) {
+          addWorldLabel(new THREE.Vector3(lb.pos[0], lb.pos[1], lb.pos[2]), lb.text, lb.cls || 'zone', true, lb.variant || 'all');
+        }
+
+        layersContainer.innerHTML = '';
+        let hasProp = false, hasExist = false;
+        for (const lyr of data.layers) {
+          if (lyr.id === 'Muros_Nuevos') hasProp = true;
+          if (lyr.id === 'Muros_Existentes') hasExist = true;
+
+          const verts = new Float32Array(lyr.verts);
+          const tris = new Uint32Array(lyr.tris);
+          const edges = new Float32Array(lyr.edges);
+          const vCount = verts.length / 3;
+          const tCount = tris.length / 3;
+          const triColors = lyr.triColors;
+          const triIsGlass = new Uint8Array(tCount);
+          for (let i = 0; i < tCount; i++) {
+            triIsGlass[i] = triColors[i].startsWith('rgba(') ? 1 : 0;
+          }
+
+          const rGeom = new THREE.BufferGeometry();
+          rGeom.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+          rGeom.setIndex(new THREE.BufferAttribute(tris, 1));
+          const rayMesh = new THREE.Mesh(rGeom, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+          rayGroup.add(rayMesh);
+
+          const [br, bg, bb] = lyr.color;
+          const rec = {
+            id: lyr.id,
+            label: lyr.label,
+            visible: lyr.defaultVisible !== false,
+            vCount, tCount,
+            verts, tris, triColors, triIsGlass, edges,
+            projX: new Float32Array(vCount),
+            projY: new Float32Array(vCount),
+            camZ: new Float32Array(vCount),
+            valid: new Uint8Array(vCount),
+            rayMesh
+          };
+          cadLayers.push(rec);
+
+          const row = document.createElement('label');
+          row.className = 'layer-row';
+          row.innerHTML = `
+            <span class="layer-left">
+              <input type="checkbox" data-id="${rec.id}" ${rec.visible ? 'checked' : ''} />
+              <span class="swatch" style="background:rgb(${br},${bg},${bb})"></span>
+              <span>${rec.label}</span>
+            </span>
+          `;
+          row.querySelector('input').addEventListener('change', (ev) => {
+            rec.visible = ev.target.checked;
+            rec.rayMesh.visible = rec.visible;
+            dirty = true;
+          });
+          layersContainer.appendChild(row);
+          rec.checkbox = row.querySelector('input');
+          rec.rayMesh.visible = rec.visible;
+        }
+
+        if (hasProp && hasExist) {
+          document.getElementById('variant-wrap').style.display = 'block';
+          document.getElementById('btn-var-prop').addEventListener('click', () => applyVariant('propuesta'));
+          document.getElementById('btn-var-exist').addEventListener('click', () => applyVariant('existente'));
+        }
+
+        refreshLabelVisibility();
+        checkHash();
+        dirty = true;
+        renderFrame();
+        loaderEl.classList.add('hidden');
+      }
+
+      async function ensureGhostScan() {
+        if (ghostMesh || ghostLoading) return;
+        ghostLoading = true;
+        try {
+          const resp = await fetch('./piso_cpu.bin');
+          const buf = await resp.arrayBuffer();
+          const dv = new DataView(buf);
+          const vCount = dv.getUint32(0, true);
+          const tCount = dv.getUint32(4, true);
+          const verts = new Float32Array(buf.slice(8, 8 + vCount * 12));
+          const triOff = 8 + vCount * 12;
+          const tris = new Uint32Array(tCount * 3);
+          const colors = new Array(tCount);
+          for (let i = 0; i < tCount; i++) {
+            const base = triOff + i * 16;
+            tris[i * 3] = dv.getUint32(base, true);
+            tris[i * 3 + 1] = dv.getUint32(base + 4, true);
+            tris[i * 3 + 2] = dv.getUint32(base + 8, true);
+            const r = dv.getUint8(base + 12), g = dv.getUint8(base + 13), b = dv.getUint8(base + 14);
+            colors[i] = `rgba(${r},${g},${b},0.36)`;
+          }
+          ghostMesh = {
+            vCount, tCount, verts, tris, colors,
+            projX: new Float32Array(vCount), projY: new Float32Array(vCount),
+            camZ: new Float32Array(vCount), valid: new Uint8Array(vCount)
+          };
+          dirty = true;
+        } finally { ghostLoading = false; }
+      }
+
+      const pvMat = new THREE.Matrix4();
+      function renderFrame() {
+        if (!dirty) return;
+        dirty = false;
+
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        if (softCanvas.width !== W || softCanvas.height !== H) {
+          softCanvas.width = W;
+          softCanvas.height = H;
+        }
+
+        const grad = softCtx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#1c2434');
+        grad.addColorStop(1, '#111620');
+        softCtx.fillStyle = grad;
+        softCtx.fillRect(0, 0, W, H);
+
+        activeCam.updateMatrixWorld();
+        pvMat.multiplyMatrices(activeCam.projectionMatrix, activeCam.matrixWorldInverse);
+        const e = pvMat.elements;
+        const mv = activeCam.matrixWorldInverse.elements;
+
+        function projectPt(x, y, z) {
+          const cw = e[3] * x + e[7] * y + e[11] * z + e[15];
+          if (cw <= 0.06) return null;
+          const invW = 1.0 / cw;
+          const nx = (e[0] * x + e[4] * y + e[8] * z + e[12]) * invW;
+          const ny = (e[1] * x + e[5] * y + e[9] * z + e[13]) * invW;
+          const nz = (e[2] * x + e[6] * y + e[10] * z + e[14]) * invW;
+          if (nz < -1.05 || nz > 1.05) return null;
+          return [(nx * 0.5 + 0.5) * W, (-ny * 0.5 + 0.5) * H, mv[2] * x + mv[6] * y + mv[10] * z + mv[14]];
+        }
+
+        const drawList = [];
+
+        for (const lyr of cadLayers) {
+          if (!lyr.visible) continue;
+          const { vCount, tCount, verts, tris, triColors, triIsGlass, edges, projX, projY, camZ, valid } = lyr;
+
+          for (let i = 0; i < vCount; i++) {
+            const x = verts[i * 3], y = verts[i * 3 + 1], z = verts[i * 3 + 2];
+            if (y > clipHeight + 0.01) { valid[i] = 0; continue; }
+            const cw = e[3] * x + e[7] * y + e[11] * z + e[15];
+            if (cw <= 0.06) { valid[i] = 0; continue; }
+            const invW = 1.0 / cw;
+            const nx = (e[0] * x + e[4] * y + e[8] * z + e[12]) * invW;
+            const ny = (e[1] * x + e[5] * y + e[9] * z + e[13]) * invW;
+            if (nx < -1.45 || nx > 1.45 || ny < -1.45 || ny > 1.45) { valid[i] = 0; continue; }
+            projX[i] = (nx * 0.5 + 0.5) * W;
+            projY[i] = (-ny * 0.5 + 0.5) * H;
+            camZ[i] = mv[2] * x + mv[6] * y + mv[10] * z + mv[14];
+            valid[i] = 1;
+          }
+
+          for (let t = 0; t < tCount; t++) {
+            const a = tris[t * 3], b = tris[t * 3 + 1], c = tris[t * 3 + 2];
+            if (!(valid[a] & valid[b] & valid[c])) continue;
+            const ax = projX[a], ay = projY[a];
+            const bx = projX[b], by = projY[b];
+            const cx = projX[c], cy = projY[c];
+            const isGlass = triIsGlass[t];
+            const cross = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+            if (!isGlass && cross >= 0) continue;
+            if (isGlass && Math.abs(cross) < 0.2) continue;
+
+            drawList.push({
+              z: (camZ[a] + camZ[b] + camZ[c]) * 0.333333,
+              type: isGlass ? 2 : 0,
+              ax, ay, bx, by, cx, cy,
+              col: triColors[t]
+            });
+          }
+
+          if (showEdges) {
+            const isRef = lyr.id === 'Ejes_Piso3';
+            const edgeCol = isRef ? 'rgba(255, 179, 71, 0.85)' : 'rgba(18, 23, 33, 0.68)';
+            const edgeW = isRef ? 1.6 : 1.05;
+            for (let i = 0; i < edges.length; i += 6) {
+              let x1 = edges[i], y1 = edges[i + 1], z1 = edges[i + 2];
+              let x2 = edges[i + 3], y2 = edges[i + 4], z2 = edges[i + 5];
+              if (y1 > clipHeight && y2 > clipHeight) continue;
+              if (y1 > clipHeight) {
+                const f = (clipHeight - y2) / (y1 - y2);
+                x1 = x2 + (x1 - x2) * f; z1 = z2 + (z1 - z2) * f; y1 = clipHeight;
+              } else if (y2 > clipHeight) {
+                const f = (clipHeight - y1) / (y2 - y1);
+                x2 = x1 + (x2 - x1) * f; z2 = z1 + (z2 - z1) * f; y2 = clipHeight;
+              }
+              const len = Math.hypot(x2 - x1, y2 - y1, z2 - z1);
+              const segs = Math.max(1, Math.ceil(len / 0.75));
+              for (let s = 0; s < segs; s++) {
+                const t0 = s / segs, t1 = (s + 1) / segs;
+                const p1 = projectPt(x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0, z1 + (z2 - z1) * t0);
+                const p2 = projectPt(x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1, z1 + (z2 - z1) * t1);
+                if (p1 && p2) {
+                  drawList.push({
+                    z: (p1[2] + p2[2]) * 0.5 + 0.06,
+                    type: 1,
+                    x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+                    col: edgeCol, w: edgeW
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        if (showGrid) {
+          for (const g of gridMajor) {
+            const len = Math.hypot(g[3] - g[0], g[5] - g[2]);
+            const segs = Math.max(1, Math.ceil(len / 1.0));
+            for (let s = 0; s < segs; s++) {
+              const t0 = s / segs, t1 = (s + 1) / segs;
+              const p1 = projectPt(g[0] + (g[3] - g[0]) * t0, g[1], g[2] + (g[5] - g[2]) * t0);
+              const p2 = projectPt(g[0] + (g[3] - g[0]) * t1, g[1], g[2] + (g[5] - g[2]) * t1);
+              if (p1 && p2) {
+                drawList.push({
+                  z: (p1[2] + p2[2]) * 0.5 + 0.04,
+                  type: 1, x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+                  col: 'rgba(65, 96, 150, 0.38)', w: 0.9
+                });
+              }
+            }
+          }
+        }
+
+        if (showGhost && ghostMesh) {
+          const gm = ghostMesh;
+          for (let i = 0; i < gm.vCount; i++) {
+            const x = gm.verts[i * 3], y = gm.verts[i * 3 + 1], z = gm.verts[i * 3 + 2];
+            if (y > clipHeight) { gm.valid[i] = 0; continue; }
+            const p = projectPt(x, y, z);
+            if (!p) { gm.valid[i] = 0; continue; }
+            gm.projX[i] = p[0]; gm.projY[i] = p[1]; gm.camZ[i] = p[2]; gm.valid[i] = 1;
+          }
+          for (let t = 0; t < gm.tCount; t += 4) {
+            const a = gm.tris[t * 3], b = gm.tris[t * 3 + 1], c = gm.tris[t * 3 + 2];
+            if (gm.valid[a] & gm.valid[b] & gm.valid[c]) {
+              drawList.push({
+                z: (gm.camZ[a] + gm.camZ[b] + gm.camZ[c]) * 0.333333 + 0.02,
+                type: 2,
+                ax: gm.projX[a], ay: gm.projY[a],
+                bx: gm.projX[b], by: gm.projY[b],
+                cx: gm.projX[c], cy: gm.projY[c],
+                col: gm.colors[t]
+              });
+            }
+          }
+        }
+
+        drawList.sort((a, b) => a.z - b.z);
+
+        softCtx.lineJoin = 'round';
+        softCtx.lineCap = 'round';
+        for (let i = 0; i < drawList.length; i++) {
+          const d = drawList[i];
+          if (d.type === 0) {
+            softCtx.fillStyle = d.col;
+            softCtx.strokeStyle = d.col;
+            softCtx.lineWidth = 1.1;
+            softCtx.beginPath();
+            softCtx.moveTo(d.ax, d.ay);
+            softCtx.lineTo(d.bx, d.by);
+            softCtx.lineTo(d.cx, d.cy);
+            softCtx.closePath();
+            softCtx.fill();
+            softCtx.stroke();
+          } else if (d.type === 1) {
+            softCtx.strokeStyle = d.col;
+            softCtx.lineWidth = d.w;
+            softCtx.beginPath();
+            softCtx.moveTo(d.x1, d.y1);
+            softCtx.lineTo(d.x2, d.y2);
+            softCtx.stroke();
+          } else {
+            softCtx.fillStyle = d.col;
+            softCtx.beginPath();
+            softCtx.moveTo(d.ax, d.ay);
+            softCtx.lineTo(d.bx, d.by);
+            softCtx.lineTo(d.cx, d.cy);
+            softCtx.closePath();
+            softCtx.fill();
+          }
+        }
+
+        softCtx.strokeStyle = '#ffb347';
+        softCtx.lineWidth = 2.6;
+        for (const s of measureSegments) {
+          const p1 = projectPt(s[0], s[1], s[2]), p2 = projectPt(s[3], s[4], s[5]);
+          if (p1 && p2) {
+            softCtx.beginPath(); softCtx.moveTo(p1[0], p1[1]); softCtx.lineTo(p2[0], p2[1]); softCtx.stroke();
+          }
+        }
+        if (measureMode && pendingPoint && lastHoverPt) {
+          const p1 = projectPt(pendingPoint.x, pendingPoint.y, pendingPoint.z);
+          const p2 = projectPt(lastHoverPt.x, lastHoverPt.y, lastHoverPt.z);
+          if (p1 && p2) {
+            softCtx.setLineDash([6, 4]);
+            softCtx.beginPath(); softCtx.moveTo(p1[0], p1[1]); softCtx.lineTo(p2[0], p2[1]); softCtx.stroke();
+            softCtx.setLineDash([]);
+          }
+        }
+
+        cpuImg.src = softCanvas.toDataURL('image/jpeg', 0.92);
+      }
+
+      const orbit = { target: new THREE.Vector3(0.2, 0.6, 0.0), yaw: 0.36, pitch: 0.72, dist: 18.2 };
+      const walk = { pos: new THREE.Vector3(4.6, 1.52, -0.45), yaw: Math.PI * 0.5, pitch: -0.04 };
+
+      function updateCameras() {
+        const aspect = window.innerWidth / window.innerHeight;
+        if (viewMode === 'orbit') {
+          activeCam = perspCam;
+          perspCam.aspect = aspect;
+          perspCam.updateProjectionMatrix();
+          const cp = Math.cos(orbit.pitch);
+          perspCam.position.set(
+            orbit.target.x + Math.sin(orbit.yaw) * cp * orbit.dist,
+            orbit.target.y + Math.sin(orbit.pitch) * orbit.dist,
+            orbit.target.z + Math.cos(orbit.yaw) * cp * orbit.dist
+          );
+          perspCam.lookAt(orbit.target);
+        } else if (viewMode === 'top') {
+          activeCam = orthoCam;
+          orthoCam.left = -orthoHalfH * aspect;
+          orthoCam.right = orthoHalfH * aspect;
+          orthoCam.top = orthoHalfH;
+          orthoCam.bottom = -orthoHalfH;
+          orthoCam.updateProjectionMatrix();
+          orthoCam.position.set(orbit.target.x, 30, orbit.target.z);
+          orthoCam.up.set(0, 0, -1);
+          orthoCam.lookAt(orbit.target.x, 0, orbit.target.z);
+        } else if (viewMode === 'walk') {
+          activeCam = perspCam;
+          perspCam.aspect = aspect;
+          perspCam.updateProjectionMatrix();
+          perspCam.position.copy(walk.pos);
+          const dir = new THREE.Vector3(
+            -Math.sin(walk.yaw) * Math.cos(walk.pitch),
+            Math.sin(walk.pitch),
+            -Math.cos(walk.yaw) * Math.cos(walk.pitch)
+          );
+          perspCam.lookAt(walk.pos.clone().add(dir));
+        }
+        activeCam.updateMatrixWorld();
+        dirty = true;
+      }
+
+      function setMode(mode) {
+        viewMode = mode;
+        document.getElementById('btn-orbit').classList.toggle('active', mode === 'orbit');
+        document.getElementById('btn-top').classList.toggle('active', mode === 'top');
+        document.getElementById('btn-walk').classList.toggle('active', mode === 'walk');
+        if (mode === 'walk') {
+          setLayerVisible('Techo', true);
+          setClipHeight(2.70);
+        } else {
+          setLayerVisible('Techo', false);
+        }
+        updateCameras();
+      }
+
+      function setClipHeight(v) {
+        clipHeight = v;
+        document.getElementById('clip-slider').value = String(v);
+        document.getElementById('clip-val').textContent = v.toFixed(2) + ' m';
+        dirty = true;
+      }
+
+      function applyPreset(name) {
+        if (name === 'top') {
+          orbit.target.set(0.0, 0, 0.0);
+          const aspect = Math.max(1.1, window.innerWidth / Math.max(1, window.innerHeight));
+          orthoHalfH = Math.max(3.6, 11.4 / aspect);
+          setMode('top');
+          setClipHeight(2.10);
+        } else if (name === 'social') {
+          setMode('orbit');
+          orbit.target.set(4.5, 0.7, 0.0);
+          orbit.yaw = 0.34; orbit.pitch = 0.70; orbit.dist = 11.4;
+          setClipHeight(2.40);
+        } else if (name === 'priv') {
+          setMode('orbit');
+          orbit.target.set(-4.6, 0.7, 0.0);
+          orbit.yaw = 0.36; orbit.pitch = 0.72; orbit.dist = 11.4;
+          setClipHeight(2.40);
+        } else if (name === 'walk1') {
+          // En Sala mirando hacia Oeste (Columna central, Baño y Corredor)
+          walk.pos.set(4.80, 1.52, 0.15);
+          walk.yaw = Math.PI * 0.5;
+          walk.pitch = -0.04;
+          setMode('walk');
+        } else if (name === 'walk2') {
+          // En Ambiente A mirando hacia vano Habitación B y ventana Dormitorio C
+          walk.pos.set(-8.30, 1.52, 0.30);
+          walk.yaw = -Math.PI * 0.5;
+          walk.pitch = -0.04;
+          setMode('walk');
+        } else {
+          setMode('orbit');
+          orbit.target.set(0.2, 0.6, 0.0);
+          orbit.yaw = 0.36; orbit.pitch = 0.72; orbit.dist = 18.2;
+          setClipHeight(2.40);
+        }
+        updateCameras();
+      }
+
+      let isDragging = false, dragMoved = false, dragBtn = 0, prevX = 0, prevY = 0;
+      window.addEventListener('contextmenu', (e) => { if (!e.target.closest('.card')) e.preventDefault(); });
+      window.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.card')) return;
+        isDragging = true; dragMoved = false; dragBtn = e.button;
+        prevX = e.clientX; prevY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        updateHoverRay(e);
+        if (!isDragging) return;
+        const dx = e.clientX - prevX, dy = e.clientY - prevY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+        prevX = e.clientX; prevY = e.clientY;
+
+        const isPan = dragBtn === 2 || dragBtn === 1 || e.shiftKey || viewMode === 'top';
+        if (viewMode === 'walk') {
+          walk.yaw -= dx * 0.004;
+          walk.pitch = Math.max(-1.35, Math.min(1.35, walk.pitch - dy * 0.004));
+        } else if (viewMode === 'top') {
+          const scale = (orthoHalfH * 2) / window.innerHeight;
+          orbit.target.x -= dx * scale;
+          orbit.target.z -= dy * scale;
+        } else if (isPan) {
+          const panSpeed = orbit.dist * 0.0014;
+          const right = new THREE.Vector3(Math.cos(orbit.yaw), 0, -Math.sin(orbit.yaw));
+          const fwd = new THREE.Vector3(-Math.sin(orbit.yaw), 0, -Math.cos(orbit.yaw));
+          orbit.target.addScaledVector(right, -dx * panSpeed);
+          orbit.target.addScaledVector(fwd, dy * panSpeed);
+        } else {
+          orbit.yaw -= dx * 0.006;
+          orbit.pitch = Math.max(0.08, Math.min(1.52, orbit.pitch + dy * 0.006));
+        }
+        updateCameras();
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (isDragging && !dragMoved && e.button === 0 && measureMode && !e.target.closest('.card')) {
+          handleMeasureClick(e);
+        }
+        isDragging = false;
+      });
+      window.addEventListener('wheel', (e) => {
+        if (e.target.closest('.card')) return;
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.1 : 0.91;
+        if (viewMode === 'top') orthoHalfH = Math.max(2.0, Math.min(24.0, orthoHalfH * factor));
+        else if (viewMode === 'orbit') orbit.dist = Math.max(2.0, Math.min(45.0, orbit.dist * factor));
+        updateCameras();
+      }, { passive: false });
+
+      const keys = {};
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        keys[e.code] = true;
+        if (e.key === '1') applyPreset('iso');
+        if (e.key === '2') applyPreset('top');
+        if (e.key === '3') applyPreset('walk1');
+        if (e.key === 'm' || e.key === 'M') toggleMeasure();
+      });
+      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+      let measureMode = false, pendingPoint = null, lastHoverPt = null;
+      const measureSegments = [];
+      const raycaster = new THREE.Raycaster();
+      const mouseNDC = new THREE.Vector2();
+
+      function pickWorldPoint(e) {
+        mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouseNDC, activeCam);
+        const meshes = cadLayers.filter((l) => l.visible).map((l) => l.rayMesh);
+        if (meshes.length) {
+          rayGroup.updateMatrixWorld(true);
+          const hits = raycaster.intersectObjects(meshes, false);
+          for (const h of hits) {
+            if (h.point.y <= clipHeight + 0.02) return h.point;
+          }
+        }
+        const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const pt = new THREE.Vector3();
+        return raycaster.ray.intersectPlane(floorPlane, pt) ? pt : null;
+      }
+
+      function updateHoverRay(e) {
+        const pt = pickWorldPoint(e);
+        if (!pt) return;
+        lastHoverPt = pt;
+        document.getElementById('cur-xyz').textContent =
+          `X: ${pt.x.toFixed(2)}m · Z: ${pt.z.toFixed(2)}m · Alt: ${pt.y.toFixed(2)}m`;
+        if (measureMode && pendingPoint) {
+          const horiz = Math.hypot(pt.x - pendingPoint.x, pt.z - pendingPoint.z);
+          document.getElementById('measure-hint').textContent =
+            `Distancia horizontal: ${horiz.toFixed(2)} m — Clic para fijar`;
+          dirty = true;
+        }
+      }
+
+      function toggleMeasure(force) {
+        measureMode = typeof force === 'boolean' ? force : !measureMode;
+        pendingPoint = null;
+        document.getElementById('btn-measure').classList.toggle('measure-active', measureMode);
+        const hint = document.getElementById('measure-hint');
+        hint.style.display = measureMode ? 'inline' : 'none';
+        hint.textContent = 'Haz clic en el punto A y luego en el punto B';
+        dirty = true;
+      }
+
+      function handleMeasureClick(e) {
+        const pt = pickWorldPoint(e);
+        if (!pt) return;
+        if (!pendingPoint) {
+          pendingPoint = pt.clone();
+        } else {
+          measureSegments.push([pendingPoint.x, pendingPoint.y, pendingPoint.z, pt.x, pt.y, pt.z]);
+          const horiz = Math.hypot(pt.x - pendingPoint.x, pt.z - pendingPoint.z);
+          const mid = pendingPoint.clone().add(pt).multiplyScalar(0.5);
+          mid.y += 0.14;
+          addWorldLabel(mid, `${horiz.toFixed(2)} m`, 'measure', false);
+          pendingPoint = null;
+          document.getElementById('btn-clear-m').style.display = 'inline-flex';
+          document.getElementById('measure-hint').textContent = 'Medida guardada · Clic para medir otra';
+          dirty = true;
+        }
+      }
+
+      document.getElementById('btn-clear-m').addEventListener('click', () => {
+        measureSegments.length = 0;
+        for (let i = worldLabels.length - 1; i >= 0; i--) {
+          if (!worldLabels[i].persistent) {
+            worldLabels[i].el.remove();
+            worldLabels.splice(i, 1);
+          }
+        }
+        pendingPoint = null;
+        document.getElementById('btn-clear-m').style.display = 'none';
+        dirty = true;
+      });
+
+      document.getElementById('btn-orbit').addEventListener('click', () => applyPreset('iso'));
+      document.getElementById('btn-top').addEventListener('click', () => applyPreset('top'));
+      document.getElementById('btn-walk').addEventListener('click', () => applyPreset('walk1'));
+      document.getElementById('btn-measure').addEventListener('click', () => toggleMeasure());
+
+      document.getElementById('clip-slider').addEventListener('input', (e) => setClipHeight(parseFloat(e.target.value)));
+      document.getElementById('chk-edges').addEventListener('change', (e) => { showEdges = e.target.checked; dirty = true; });
+      document.getElementById('chk-grid').addEventListener('change', (e) => { showGrid = e.target.checked; dirty = true; });
+      document.getElementById('chk-labels').addEventListener('change', (e) => {
+        showLabels = e.target.checked;
+        refreshLabelVisibility();
+      });
+      document.getElementById('chk-ghost').addEventListener('change', async (e) => {
+        showGhost = e.target.checked;
+        if (showGhost) await ensureGhostScan();
+        dirty = true;
+      });
+
+      document.getElementById('cam-iso').addEventListener('click', () => applyPreset('iso'));
+      document.getElementById('cam-top').addEventListener('click', () => applyPreset('top'));
+      document.getElementById('cam-social').addEventListener('click', () => applyPreset('social'));
+      document.getElementById('cam-priv').addEventListener('click', () => applyPreset('priv'));
+      document.getElementById('cam-walk1').addEventListener('click', () => applyPreset('walk1'));
+      document.getElementById('cam-walk2').addEventListener('click', () => applyPreset('walk2'));
+
+      window.addEventListener('resize', () => updateCameras());
+
+      function checkHash() {
+        const m = location.hash.match(/view=([a-z0-9]+)/);
+        applyPreset(m ? m[1] : 'iso');
+      }
+      window.addEventListener('hashchange', checkHash);
+
+      let lastT = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        const speed = (keys['ShiftLeft'] || keys['ShiftRight'] ? 8.5 : 4.2) * dt;
+        const moveFwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+        const moveRight = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+        const moveUp = (keys['KeyE'] ? 1 : 0) - (keys['KeyQ'] ? 1 : 0);
+
+        if (moveFwd || moveRight || moveUp) {
+          if (viewMode === 'walk') {
+            const fwd = new THREE.Vector3(-Math.sin(walk.yaw), 0, -Math.cos(walk.yaw));
+            const right = new THREE.Vector3(Math.cos(walk.yaw), 0, -Math.sin(walk.yaw));
+            walk.pos.addScaledVector(fwd, moveFwd * speed);
+            walk.pos.addScaledVector(right, moveRight * speed);
+            walk.pos.y = Math.max(-1.5, Math.min(2.4, walk.pos.y + moveUp * speed));
+          } else if (viewMode === 'top') {
+            orbit.target.z -= moveFwd * speed * 1.5;
+            orbit.target.x += moveRight * speed * 1.5;
+          } else {
+            const fwd = new THREE.Vector3(-Math.sin(orbit.yaw), 0, -Math.cos(orbit.yaw));
+            const right = new THREE.Vector3(Math.cos(orbit.yaw), 0, -Math.sin(orbit.yaw));
+            orbit.target.addScaledVector(fwd, moveFwd * speed * 1.4);
+            orbit.target.addScaledVector(right, moveRight * speed * 1.4);
+            orbit.target.y += moveUp * speed;
+          }
+          updateCameras();
+        }
+
+        renderFrame();
+
+        const w = window.innerWidth, h = window.innerHeight;
+        for (const item of worldLabels) {
+          if (item.el.style.display === 'none') continue;
+          const v = item.pos.clone().project(activeCam);
+          if (v.z > 1 || v.z < -1) {
+            item.el.style.opacity = '0';
+          } else {
+            item.el.style.opacity = '1';
+            item.el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+            item.el.style.top = ((-v.y * 0.5 + 0.5) * h) + 'px';
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+
+      loadCleanModel().catch((err) => {
+        console.error(err);
+        document.getElementById('load-status').textContent = 'Error: ' + err.message;
+      });
+    })();
+  </script>
+</body>
+</html>

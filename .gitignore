@@ -1,0 +1,22 @@
+# ==============================================================================
+# Archivos crudos pesados de escaneo (Polycam) y videos renderizados
+# (Se conservan en disco local o en GitHub Releases para no saturar Git)
+# ==============================================================================
+*.dxf
+*.mp4
+12_30_2026.glb
+12_30_2026\[P2\].glb
+piso_opt.glb
+maqueta-tercer-piso.glb
+piso2_maqueta.blend
+piso2_pruebas.blend
+
+# Respaldos temporales de Blender, Python y sistemas operativos (Linux/Mac/Windows)
+*.blend1
+*.blend2
+.preview_frames/
+.playwright-cli/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

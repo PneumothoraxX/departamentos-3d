@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Departamentos 3D · Portal Arquitectónico (Piso 2 & Piso 3)</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #121722;
+      --panel: rgba(20, 26, 39, 0.92);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #eef2f8;
+      --muted: #9ba7bd;
+      --accent: #4f9cff;
+      --ok: #3ddc97;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 15%, #1d2840 0%, #101520 65%, #0b0e16 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 18px;
+    }
+    .container {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #9cf8cf;
+      background: rgba(61, 220, 151, 0.14);
+      border: 1px solid rgba(61, 220, 151, 0.35);
+      padding: 4px 11px;
+      border-radius: 99px;
+      width: fit-content;
+    }
+    h1 {
+      font-size: clamp(24px, 3.5vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.55;
+      max-width: 720px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .floor-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .floor-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(79, 156, 255, 0.45);
+    }
+    .card-top { display: flex; flex-direction: column; gap: 10px; }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-row h2 { font-size: 20px; font-weight: 750; }
+    .pill {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: rgba(79, 156, 255, 0.16);
+      color: #b7d7ff;
+      border: 1px solid rgba(79, 156, 255, 0.38);
+    }
+    .pill.p3 {
+      background: rgba(167, 139, 250, 0.18);
+      color: #ddd2ff;
+      border-color: rgba(167, 139, 250, 0.42);
+    }
+    .desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .spec {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d7e0ef;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    a.btn {
+      flex: 1;
+      min-width: 140px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 10px 14px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+    }
+    a.btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    a.btn.primary {
+      background: var(--accent);
+      color: #071120;
+      border-color: var(--accent);
+      font-weight: 750;
+    }
+    a.btn.primary:hover { filter: brightness(1.08); }
+    a.btn.tour {
+      background: rgba(61, 220, 151, 0.18);
+      color: #b9ffe0;
+      border-color: rgba(61, 220, 151, 0.48);
+    }
+    footer {
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    code {
+      font-family: ui-monospace, monospace;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #cfe2ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="eyebrow">🏗️ Repositorio Unificado · Blender 5.3 + Visor Web CAD</span>
+      <h1>Departamentos 3D · 2do y 3er Piso</h1>
+      <p>
+        Laboratorio arquitectónico interactivo conectado entre niveles (caja de escalera común, pozos de luz verticales y estructura). Explora cada planta en <strong>Maqueta 3D</strong>, <strong>Plano 2D</strong>, <strong>Recorrido WASD</strong> y <strong>Regla de Medición (M)</strong>.
+      </p>
+    </header>
+
+    <div class="grid">
+      <div class="floor-card">
+        <div class="card-top">
+          <div class="title-row">
+            <h2>2️⃣ Segundo Piso</h2>
+            <span class="pill">piso-2-3d</span>
+          </div>
+          <p class="desc">
+            Maqueta arquitectónica real verificada sin muebles: Ambiente A, Habitación B, Dormitorio C, Baño con Tragaluz sur, Sala con columna central, Pasillo, Dormitorio E y Escaleras superpuestas (1ro ↔ 2do ↔ 3ro).
+          </p>
+          <div class="specs">
+            <span class="spec">📐 20.00 m × 5.00 m</span>
+            <span class="spec">↕️ Alt. 2.37 m (vigas 2.17 m)</span>
+            <span class="spec">🧱 9 Colecciones Blender</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./piso-2-3d/index.html">🧊 Abrir Visor 2do Piso</a>
+          <a class="btn" href="./piso-2-3d/index.html#view=top">📐 Plano 2D</a>
+          <a class="btn" href="./piso-2-3d/piso-limpio.glb" download="piso-2-maqueta.glb">⬇️ .GLB</a>
+        </div>
+      </div>
+
+      <div class="floor-card">
+        <div class="card-top">
+          <div class="title-row">
+            <h2>3️⃣ Tercer Piso</h2>
+            <span class="pill p3">piso-3-3d</span>
+          </div>
+          <p class="desc">
+            Casco estructural limpio verificado sin divisiones interiores: muros perimetrales, 12 columnas simétricas, 2 tragaluces (pozos de luz), caja de escalera común y fachada en U, listo como base para propuestas.
+          </p>
+          <div class="specs">
+            <span class="spec">📐 4.76 m × 20.59 m (~98 m²)</span>
+            <span class="spec">↕️ Alt. 2.75 m</span>
+            <span class="spec">🧱 12 Columnas · 2 Tragaluces</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./piso-3-3d/index.html">🧊 Abrir Visor 3er Piso</a>
+          <a class="btn" href="./piso-3-3d/index.html#view=top">📐 Plano 2D</a>
+          <a class="btn" href="./piso-3-3d/piso-limpio.glb" download="piso-3-casco-base.glb">⬇️ .GLB</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>Base en <code>main</code> (<code>v0-casco-base</code>) · Propuestas en ramas <code>p2/*</code> y <code>p3/*</code></span>
+      <span>Servidor local: <code>python3 -m http.server 8766</code></span>
+    </footer>
+  </div>
+</body>
+</html>

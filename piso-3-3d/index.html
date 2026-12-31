@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maqueta Limpia · Mi Piso (~4.76m × 20.6m libres)</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #151a24;
+      --panel: rgba(20, 25, 36, 0.92);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #eef2f8;
+      --muted: #9ba7bd;
+      --accent: #4f9cff;
+      --warn: #ffb347;
+      --ok: #3ddc97;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+    #cpu-img {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 2;
+      object-fit: fill;
+      pointer-events: none;
+    }
+
+    #loader {
+      position: fixed; inset: 0; z-index: 50;
+      background: radial-gradient(circle at center, #1d263b 0%, #0e121b 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; transition: opacity 0.25s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .loader-title { font-size: 17px; font-weight: 600; }
+    .loader-sub { font-size: 13px; color: var(--muted); }
+
+    #topbar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 25;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; pointer-events: none; flex-wrap: nowrap;
+    }
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      pointer-events: auto;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand h1 { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+      background: rgba(61, 220, 151, 0.18); color: #8ef5c5; border: 1px solid rgba(61,220,151,0.38);
+    }
+    .brand p { font-size: 11.5px; color: var(--muted); }
+
+    .mode-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    button, a.btn-link {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    button:hover, a.btn-link:hover {
+      background: rgba(255, 255, 255, 0.14); border-color: rgba(255,255,255,0.28);
+    }
+    button.active {
+      background: var(--accent); color: #081120; border-color: var(--accent); font-weight: 700;
+    }
+    button.measure-active {
+      background: var(--warn); color: #1b1100; border-color: var(--warn); font-weight: 700;
+    }
+    a.btn-download {
+      background: rgba(79, 156, 255, 0.16);
+      border-color: rgba(79, 156, 255, 0.45);
+      color: #b7d7ff;
+      font-weight: 600;
+      justify-content: center;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    #sidebar {
+      position: fixed; top: 82px; left: 12px; z-index: 20;
+      width: 288px; display: flex; flex-direction: column; gap: 10px;
+      max-height: calc(100vh - 148px); overflow-y: auto;
+    }
+    .section-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.7px; color: var(--muted); margin-bottom: 7px;
+    }
+    .layer-list { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+    label.layer-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; cursor: pointer; padding: 5px 7px; border-radius: 7px;
+      transition: background 0.12s ease;
+    }
+    label.layer-row:hover { background: rgba(255,255,255,0.06); }
+    .layer-left { display: flex; align-items: center; gap: 8px; }
+    .layer-left input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .swatch {
+      width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.35);
+      display: inline-block;
+    }
+
+    .control-row { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .val-pill {
+      font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 600;
+      color: #8ec0ff; background: rgba(79,156,255,0.14); padding: 1px 7px; border-radius: 5px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    #hud-bottom {
+      position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none;
+      gap: 10px; flex-wrap: wrap;
+    }
+    #coords-box {
+      font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted);
+      display: flex; gap: 14px; align-items: center;
+    }
+    #coords-box strong { color: var(--text); }
+    #help-hint { font-size: 12px; color: var(--muted); }
+
+    #labels-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden;
+    }
+    .world-label {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+      background: rgba(15, 19, 28, 0.88); border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    }
+    .world-label.measure {
+      background: #ffb347; color: #1a1000; border-color: #ffd28a; font-size: 12px;
+    }
+    .world-label.street {
+      background: rgba(61, 220, 151, 0.24); border-color: #3ddc97; color: #d4ffee;
+    }
+    .world-label.sky {
+      background: rgba(79, 195, 255, 0.22); border-color: #4fc3ff; color: #d6f2ff;
+    }
+    .world-label.zone {
+      background: rgba(150, 168, 198, 0.20); border-color: rgba(180,196,224,0.5); color: #e2eaf8;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-title">Cargando Maqueta 3D Limpia…</div>
+    <div class="loader-sub" id="load-status">Preparando capas arquitectónicas…</div>
+  </div>
+
+  <img id="cpu-img" alt="" />
+  <div id="labels-layer"></div>
+
+  <div id="topbar">
+    <div class="card brand">
+      <h1>
+        Maqueta Limpia · 3er Piso
+        <span class="badge">4.76 m × 20.59 m libres (~98 m² interiores)</span>
+      </h1>
+      <p>Sin ruido interior · Muros rectos, 12 columnas simétricas, 2 tragaluces, escalera y pared en U</p>
+    </div>
+
+    <div class="card mode-group">
+      <a class="btn-link" href="../index.html" title="Volver al selector de pisos">🏠 Edificio</a>
+      <a class="btn-link" href="../piso-2-3d/index.html" title="Ir al 2do Piso">2️⃣ Piso 2</a>
+      <button id="btn-orbit" class="active" title="Tecla 1">🧊 1 · Maqueta 3D</button>
+      <button id="btn-top" title="Tecla 2">📐 2 · Plano 2D</button>
+      <button id="btn-walk" title="Tecla 3">🚶 3 · Caminar Adentro (WASD)</button>
+      <button id="btn-measure" title="Tecla M">📏 Medir (M)</button>
+      <button id="btn-clear-m" style="display:none;">✕ Borrar medidas</button>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div class="card">
+      <div class="section-title">Capas (Layers)</div>
+      <div class="layer-list" id="layers-container"></div>
+
+      <div class="control-row">
+        <div class="row-between">
+          <span>Corte de altura</span>
+          <span class="val-pill" id="clip-val">3.00 m</span>
+        </div>
+        <input type="range" id="clip-slider" min="0.5" max="3.1" step="0.05" value="3.00" />
+      </div>
+
+      <label class="layer-row" style="margin-top:4px;">
+        <span class="layer-left">
+          <input type="checkbox" id="chk-edges" checked />
+          <span>Bordes arquitectónicos (CAD)</span>
+        </span>
+      </label>
+      <label class="layer-row">
+        <span class="layer-left">
+          <input type="checkbox" id="chk-grid" checked />
+          <span>Cuadrícula 1m × 1m</span>
+        </span>
+      </label>
+      <label class="layer-row">
+        <span class="layer-left">
+          <input type="checkbox" id="chk-labels" checked />
+          <span>Etiquetas y medidas</span>
+        </span>
+      </label>
+      <label class="layer-row" title="Superpone el escaneo original semitransparente para verificar coincidencia">
+        <span class="layer-left">
+          <input type="checkbox" id="chk-ghost" />
+          <span>👻 Verificar contra escaneo crudo</span>
+        </span>
+      </label>
+
+      <a class="btn-link btn-download" href="./piso-limpio.glb" download="piso-limpio.glb">
+        ⬇️ Descargar piso-limpio.glb (45 KB)
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Vistas Rápidas</div>
+      <div class="preset-grid">
+        <button id="cam-iso">🏠 Vista general</button>
+        <button id="cam-inside">👁️ Interior (como Blender)</button>
+        <button id="cam-north">☀️ Fondo / Tragaluces</button>
+        <button id="cam-south">🏙️ Calle / Escalera</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud-bottom">
+    <div class="card" id="help-hint">
+      <strong>Ratón:</strong> Izq = Rotar · Der (o Shift+Izq) = Mover · Rueda = Zoom · <strong>WASD:</strong> Caminar
+    </div>
+    <div class="card" id="coords-box">
+      <span>Cursor: <strong id="cur-xyz">—</strong></span>
+      <span id="measure-hint" style="color:#ffb347; display:none;">Haz clic en 2 puntos para medir</span>
+    </div>
+  </div>
+
+  <script src="./three.min.js"></script>
+  <script>
+    (() => {
+      const cpuImg = document.getElementById('cpu-img');
+      const labelsLayer = document.getElementById('labels-layer');
+      const loaderEl = document.getElementById('loader');
+      const layersContainer = document.getElementById('layers-container');
+
+      // Pure CPU offscreen raster canvas -> DOM <img> (works 100% in Brave Wayland even when GPU <canvas> is dead!)
+      const softCanvas = document.createElement('canvas');
+      const softCtx = softCanvas.getContext('2d', { willReadFrequently: true });
+
+      const perspCam = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.08, 150);
+      let orthoHalfH = 12.2;
+      const orthoCam = new THREE.OrthographicCamera(-10, 10, orthoHalfH, -orthoHalfH, 0.1, 100);
+      let activeCam = perspCam;
+      let viewMode = 'orbit';
+
+      let clipHeight = 3.00;
+      let showEdges = true;
+      let showGrid = true;
+      let showGhost = false;
+      let dirty = true;
+
+      // Grid lines (1m major, 0.5m minor, at Y = 0.004)
+      const gridMajor = [], gridMinor = [];
+      for (let x = -2.5; x <= 2.501; x += 0.5) {
+        (Math.abs(x % 1) < 0.01 ? gridMajor : gridMinor).push([x, 0.006, -10.6, x, 0.006, 10.05]);
+      }
+      for (let z = -10.5; z <= 10.001; z += 0.5) {
+        (Math.abs(z % 1) < 0.01 ? gridMajor : gridMinor).push([-2.38, 0.006, z, 2.38, 0.006, z]);
+      }
+
+      // Labels
+      const worldLabels = [];
+      function addWorldLabel(pos3, text, cls = 'zone', persistent = true) {
+        const el = document.createElement('div');
+        el.className = 'world-label ' + cls;
+        el.textContent = text;
+        labelsLayer.appendChild(el);
+        const item = { pos: pos3.clone(), el, persistent };
+        worldLabels.push(item);
+        return item;
+      }
+
+      const zoneMarkers = [
+        addWorldLabel(new THREE.Vector3(0, 1.4, 10.35), '🏙️ CALLE · Fachada Pared en U (4.76 m libres)', 'street'),
+        addWorldLabel(new THREE.Vector3(0, 1.5, -10.75), '🧱 FONDO · Colindancia (4.76 m libres)', 'zone'),
+        addWorldLabel(new THREE.Vector3(-2.08, 0.65, -2.12), '☀️ Tragaluz 1 (0.56 × 1.33 m)', 'sky'),
+        addWorldLabel(new THREE.Vector3(1.95, 0.65, -9.78), '☀️ Tragaluz 2 (0.86 × 1.60 m)', 'sky'),
+        addWorldLabel(new THREE.Vector3(1.88, 0.95, 6.75), '🪜 Escalera (0.98 × 3.08 m)', 'zone')
+      ];
+
+      // Clean CAD Layers + Three.js raycast meshes
+      const cadLayers = []; // { id, label, visible, baseRGB, verts, norms, tris, edges, rayMesh }
+      const rayGroup = new THREE.Group();
+
+      // Optional Ghost Polycam Scan (loaded lazily only if user checks "Verificar contra escaneo crudo")
+      let ghostMesh = null;
+      let ghostLoading = false;
+
+      async function loadCleanModel() {
+        const resp = await fetch('./piso-limpio.json');
+        const data = await resp.json();
+
+        layersContainer.innerHTML = '';
+        for (const lyr of data.layers) {
+          const verts = new Float32Array(lyr.verts);
+          const norms = new Float32Array(lyr.norms);
+          const tris = new Uint32Array(lyr.tris);
+          const edges = new Float32Array(lyr.edges);
+          const vCount = verts.length / 3;
+
+          // Pre-shade each triangle face using directional sunlight + hemisphere ambient!
+          // Sun from upper-front-right (street direction +Z, +Y, +X) so every wall/column/step has crisp studio contrast!
+          const sx = 0.40, sy = 0.78, sz = 0.48;
+          const tCount = tris.length / 3;
+          const triColors = new Array(tCount);
+          const [br, bg, bb] = lyr.color;
+
+          for (let t = 0; t < tCount; t++) {
+            const ia = tris[t * 3] * 3;
+            const nx = norms[ia], ny = norms[ia + 1], nz = norms[ia + 2];
+            const sunDot = Math.max(0, nx * sx + ny * sy + nz * sz);
+            const hemi = 0.54 + 0.16 * ny; // top brighter, underside darker
+            // Slight side-to-side contrast so opposite walls (-X vs +X) differ clearly like Blender studio light!
+            const sideBias = nx * 0.06;
+            const light = Math.min(1.12, Math.max(0.32, hemi + sunDot * 0.34 + sideBias));
+            const r = Math.min(255, Math.round(br * light));
+            const g = Math.min(255, Math.round(bg * light));
+            const b = Math.min(255, Math.round(bb * light));
+            triColors[t] = `rgb(${r},${g},${b})`;
+          }
+
+          const rGeom = new THREE.BufferGeometry();
+          rGeom.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+          rGeom.setIndex(new THREE.BufferAttribute(tris, 1));
+          const rayMesh = new THREE.Mesh(rGeom, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+          rayGroup.add(rayMesh);
+
+          const rec = {
+            id: lyr.id,
+            label: lyr.label,
+            visible: lyr.defaultVisible !== false,
+            baseRGB: lyr.color,
+            vCount, tCount,
+            verts, norms, tris, triColors, edges,
+            projX: new Float32Array(vCount),
+            projY: new Float32Array(vCount),
+            camZ: new Float32Array(vCount),
+            valid: new Uint8Array(vCount),
+            rayMesh
+          };
+          cadLayers.push(rec);
+
+          // Layer UI row
+          const row = document.createElement('label');
+          row.className = 'layer-row';
+          row.innerHTML = `
+            <span class="layer-left">
+              <input type="checkbox" data-id="${rec.id}" ${rec.visible ? 'checked' : ''} />
+              <span class="swatch" style="background:rgb(${br},${bg},${bb})"></span>
+              <span>${rec.label}</span>
+            </span>
+          `;
+          row.querySelector('input').addEventListener('change', (ev) => {
+            rec.visible = ev.target.checked;
+            rec.rayMesh.visible = rec.visible;
+            dirty = true;
+          });
+          layersContainer.appendChild(row);
+          rec.checkbox = row.querySelector('input');
+          rec.rayMesh.visible = rec.visible;
+        }
+
+        checkHash();
+        dirty = true;
+        renderFrame();
+        loaderEl.classList.add('hidden');
+      }
+
+      async function ensureGhostScan() {
+        if (ghostMesh || ghostLoading) return;
+        ghostLoading = true;
+        try {
+          const resp = await fetch('./piso_cpu.bin');
+          const buf = await resp.arrayBuffer();
+          const dv = new DataView(buf);
+          const vCount = dv.getUint32(0, true);
+          const tCount = dv.getUint32(4, true);
+          const rawVerts = new Float32Array(buf, 8, vCount * 3);
+          // Apply same -0.0190 rad straightening around Y so ghost scan matches orthogonal CAD walls!
+          const ct = Math.cos(-0.0190), st = Math.sin(-0.0190);
+          const verts = new Float32Array(vCount * 3);
+          for (let i = 0; i < vCount; i++) {
+            const x = rawVerts[i * 3], y = rawVerts[i * 3 + 1], z = rawVerts[i * 3 + 2];
+            verts[i * 3] = x * ct + z * st;
+            verts[i * 3 + 1] = y;
+            verts[i * 3 + 2] = -x * st + z * ct;
+          }
+          const triOff = 8 + vCount * 12;
+          const tris = new Uint32Array(tCount * 3);
+          const colors = new Array(tCount);
+          for (let i = 0; i < tCount; i++) {
+            const base = triOff + i * 16;
+            tris[i * 3] = dv.getUint32(base, true);
+            tris[i * 3 + 1] = dv.getUint32(base + 4, true);
+            tris[i * 3 + 2] = dv.getUint32(base + 8, true);
+            const r = dv.getUint8(base + 12), g = dv.getUint8(base + 13), b = dv.getUint8(base + 14);
+            colors[i] = `rgba(${r},${g},${b},0.42)`;
+          }
+          ghostMesh = {
+            vCount, tCount, verts, tris, colors,
+            projX: new Float32Array(vCount),
+            projY: new Float32Array(vCount),
+            camZ: new Float32Array(vCount),
+            valid: new Uint8Array(vCount)
+          };
+          dirty = true;
+        } finally {
+          ghostLoading = false;
+        }
+      }
+
+      // High-speed Depth-Sorted CAD + Edge Software Rasterizer -> DOM <img>
+      const pvMat = new THREE.Matrix4();
+      function renderFrame() {
+        if (!dirty) return;
+        dirty = false;
+
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        if (softCanvas.width !== W || softCanvas.height !== H) {
+          softCanvas.width = W;
+          softCanvas.height = H;
+        }
+
+        // Studio gradient background (like Blender dark viewport)
+        const grad = softCtx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#1e2534');
+        grad.addColorStop(1, '#121620');
+        softCtx.fillStyle = grad;
+        softCtx.fillRect(0, 0, W, H);
+
+        activeCam.updateMatrixWorld();
+        pvMat.multiplyMatrices(activeCam.projectionMatrix, activeCam.matrixWorldInverse);
+        const e = pvMat.elements;
+        const mv = activeCam.matrixWorldInverse.elements;
+        const camPos = activeCam.position;
+        const isOrtho = activeCam.isOrthographicCamera;
+
+        function projectPt(x, y, z) {
+          const cw = e[3] * x + e[7] * y + e[11] * z + e[15];
+          if (cw <= 0.06) return null;
+          const invW = 1.0 / cw;
+          const nx = (e[0] * x + e[4] * y + e[8] * z + e[12]) * invW;
+          const ny = (e[1] * x + e[5] * y + e[9] * z + e[13]) * invW;
+          const nz = (e[2] * x + e[6] * y + e[10] * z + e[14]) * invW;
+          if (nz < -1.05 || nz > 1.05) return null;
+          return [
+            (nx * 0.5 + 0.5) * W,
+            (-ny * 0.5 + 0.5) * H,
+            mv[2] * x + mv[6] * y + mv[10] * z + mv[14]
+          ];
+        }
+
+        // Collect all visible triangles AND architectural edges into one unified Z-sorted draw list
+        // so closer walls naturally occlude edges behind them (true hidden-line removal!)
+        const drawList = []; // { z, type: 0=tri | 1=edge, ... }
+
+        for (const lyr of cadLayers) {
+          if (!lyr.visible) continue;
+          const { vCount, tCount, verts, norms, tris, triColors, edges, projX, projY, camZ, valid } = lyr;
+
+          for (let i = 0; i < vCount; i++) {
+            const x = verts[i * 3], y = verts[i * 3 + 1], z = verts[i * 3 + 2];
+            if (y > clipHeight + 0.01) { valid[i] = 0; continue; }
+            const cw = e[3] * x + e[7] * y + e[11] * z + e[15];
+            if (cw <= 0.06) { valid[i] = 0; continue; }
+            const invW = 1.0 / cw;
+            const nx = (e[0] * x + e[4] * y + e[8] * z + e[12]) * invW;
+            const ny = (e[1] * x + e[5] * y + e[9] * z + e[13]) * invW;
+            if (nx < -1.4 || nx > 1.4 || ny < -1.4 || ny > 1.4) { valid[i] = 0; continue; }
+            projX[i] = (nx * 0.5 + 0.5) * W;
+            projY[i] = (-ny * 0.5 + 0.5) * H;
+            camZ[i] = mv[2] * x + mv[6] * y + mv[10] * z + mv[14];
+            valid[i] = 1;
+          }
+
+          for (let t = 0; t < tCount; t++) {
+            const a = tris[t * 3], b = tris[t * 3 + 1], c = tris[t * 3 + 2];
+            if (!(valid[a] & valid[b] & valid[c])) continue;
+
+            // Back-face culling in 2D screen space (CCW screen winding check!)
+            const ax = projX[a], ay = projY[a];
+            const bx = projX[b], by = projY[b];
+            const cx = projX[c], cy = projY[c];
+            // Screen Y is downward, so front-facing CCW in 3D projects to (bx-ax)*(cy-ay) - (by-ay)*(cx-ax) < 0
+            const cross = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+            if (cross >= 0) continue;
+
+            const zAvg = (camZ[a] + camZ[b] + camZ[c]) * 0.333333;
+            drawList.push({
+              z: zAvg,
+              type: 0,
+              ax, ay, bx, by, cx, cy,
+              col: triColors[t]
+            });
+          }
+
+          if (showEdges) {
+            for (let i = 0; i < edges.length; i += 6) {
+              let x1 = edges[i], y1 = edges[i + 1], z1 = edges[i + 2];
+              let x2 = edges[i + 3], y2 = edges[i + 4], z2 = edges[i + 5];
+              if (y1 > clipHeight && y2 > clipHeight) continue;
+              if (y1 > clipHeight) {
+                const f = (clipHeight - y2) / (y1 - y2);
+                x1 = x2 + (x1 - x2) * f; z1 = z2 + (z1 - z2) * f; y1 = clipHeight;
+              } else if (y2 > clipHeight) {
+                const f = (clipHeight - y1) / (y2 - y1);
+                x2 = x1 + (x2 - x1) * f; z2 = z1 + (z2 - z1) * f; y2 = clipHeight;
+              }
+              // Subdivide long edges into ~0.6m chunks so Z-occlusion against columns/walls is accurate!
+              const len = Math.hypot(x2 - x1, y2 - y1, z2 - z1);
+              const segs = Math.max(1, Math.ceil(len / 0.6));
+              for (let s = 0; s < segs; s++) {
+                const t0 = s / segs, t1 = (s + 1) / segs;
+                const p1 = projectPt(x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0, z1 + (z2 - z1) * t0);
+                const p2 = projectPt(x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1, z1 + (z2 - z1) * t1);
+                if (p1 && p2) {
+                  drawList.push({
+                    z: (p1[2] + p2[2]) * 0.5 + 0.06, // tiny front bias so edge sits cleanly on its own surface
+                    type: 1,
+                    x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+                    col: 'rgba(18, 23, 33, 0.72)',
+                    w: 1.15
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        // Floor 1m x 1m metric grid segments (depth-sorted right on the floor Y=0.006!)
+        if (showGrid) {
+          const addGridSegs = (list, col, w) => {
+            for (const g of list) {
+              const len = Math.hypot(g[3] - g[0], g[5] - g[2]);
+              const segs = Math.max(1, Math.ceil(len / 0.8));
+              for (let s = 0; s < segs; s++) {
+                const t0 = s / segs, t1 = (s + 1) / segs;
+                const p1 = projectPt(g[0] + (g[3] - g[0]) * t0, g[1], g[2] + (g[5] - g[2]) * t0);
+                const p2 = projectPt(g[0] + (g[3] - g[0]) * t1, g[1], g[2] + (g[5] - g[2]) * t1);
+                if (p1 && p2) {
+                  drawList.push({
+                    z: (p1[2] + p2[2]) * 0.5 + 0.04,
+                    type: 1,
+                    x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+                    col, w
+                  });
+                }
+              }
+            }
+          };
+          addGridSegs(gridMinor, 'rgba(70, 86, 115, 0.24)', 0.7);
+          addGridSegs(gridMajor, 'rgba(65, 92, 138, 0.45)', 1.0);
+        }
+
+        // Optional ghost raw scan overlay (decimated for speed)
+        if (showGhost && ghostMesh) {
+          const gm = ghostMesh;
+          for (let i = 0; i < gm.vCount; i++) {
+            const x = gm.verts[i * 3], y = gm.verts[i * 3 + 1], z = gm.verts[i * 3 + 2];
+            if (y > clipHeight) { gm.valid[i] = 0; continue; }
+            const p = projectPt(x, y, z);
+            if (!p) { gm.valid[i] = 0; continue; }
+            gm.projX[i] = p[0]; gm.projY[i] = p[1]; gm.camZ[i] = p[2]; gm.valid[i] = 1;
+          }
+          for (let t = 0; t < gm.tCount; t += 4) {
+            const a = gm.tris[t * 3], b = gm.tris[t * 3 + 1], c = gm.tris[t * 3 + 2];
+            if (gm.valid[a] & gm.valid[b] & gm.valid[c]) {
+              drawList.push({
+                z: (gm.camZ[a] + gm.camZ[b] + gm.camZ[c]) * 0.333333 + 0.02,
+                type: 2,
+                ax: gm.projX[a], ay: gm.projY[a],
+                bx: gm.projX[b], by: gm.projY[b],
+                cx: gm.projX[c], cy: gm.projY[c],
+                col: gm.colors[t]
+              });
+            }
+          }
+        }
+
+        // Sort far-to-near (more negative camZ first)
+        drawList.sort((a, b) => a.z - b.z);
+
+        softCtx.lineJoin = 'round';
+        softCtx.lineCap = 'round';
+        for (let i = 0; i < drawList.length; i++) {
+          const d = drawList[i];
+          if (d.type === 0) {
+            softCtx.fillStyle = d.col;
+            softCtx.strokeStyle = d.col;
+            softCtx.lineWidth = 1.15;
+            softCtx.beginPath();
+            softCtx.moveTo(d.ax, d.ay);
+            softCtx.lineTo(d.bx, d.by);
+            softCtx.lineTo(d.cx, d.cy);
+            softCtx.closePath();
+            softCtx.fill();
+            softCtx.stroke();
+          } else if (d.type === 1) {
+            softCtx.strokeStyle = d.col;
+            softCtx.lineWidth = d.w;
+            softCtx.beginPath();
+            softCtx.moveTo(d.x1, d.y1);
+            softCtx.lineTo(d.x2, d.y2);
+            softCtx.stroke();
+          } else {
+            softCtx.fillStyle = d.col;
+            softCtx.beginPath();
+            softCtx.moveTo(d.ax, d.ay);
+            softCtx.lineTo(d.bx, d.by);
+            softCtx.lineTo(d.cx, d.cy);
+            softCtx.closePath();
+            softCtx.fill();
+          }
+        }
+
+        // Draw measurement segments on top
+        softCtx.strokeStyle = '#ffb347';
+        softCtx.lineWidth = 2.6;
+        for (const s of measureSegments) {
+          const p1 = projectPt(s[0], s[1], s[2]), p2 = projectPt(s[3], s[4], s[5]);
+          if (p1 && p2) {
+            softCtx.beginPath(); softCtx.moveTo(p1[0], p1[1]); softCtx.lineTo(p2[0], p2[1]); softCtx.stroke();
+          }
+        }
+        if (measureMode && pendingPoint && lastHoverPt) {
+          const p1 = projectPt(pendingPoint.x, pendingPoint.y, pendingPoint.z);
+          const p2 = projectPt(lastHoverPt.x, lastHoverPt.y, lastHoverPt.z);
+          if (p1 && p2) {
+            softCtx.setLineDash([6, 4]);
+            softCtx.beginPath(); softCtx.moveTo(p1[0], p1[1]); softCtx.lineTo(p2[0], p2[1]); softCtx.stroke();
+            softCtx.setLineDash([]);
+          }
+        }
+
+        cpuImg.src = softCanvas.toDataURL('image/jpeg', 0.92);
+      }
+
+      // Camera Controllers
+      const orbit = { target: new THREE.Vector3(0, 0.7, -0.3), yaw: -0.68, pitch: 0.66, dist: 19.2 };
+      const walk = { pos: new THREE.Vector3(0, 1.62, 7.8), yaw: 0, pitch: -0.04 };
+
+      function updateCameras() {
+        const aspect = window.innerWidth / window.innerHeight;
+        if (viewMode === 'orbit') {
+          activeCam = perspCam;
+          perspCam.aspect = aspect;
+          perspCam.updateProjectionMatrix();
+          const cp = Math.cos(orbit.pitch);
+          perspCam.position.set(
+            orbit.target.x + Math.sin(orbit.yaw) * cp * orbit.dist,
+            orbit.target.y + Math.sin(orbit.pitch) * orbit.dist,
+            orbit.target.z + Math.cos(orbit.yaw) * cp * orbit.dist
+          );
+          perspCam.lookAt(orbit.target);
+        } else if (viewMode === 'top') {
+          activeCam = orthoCam;
+          orthoCam.left = -orthoHalfH * aspect;
+          orthoCam.right = orthoHalfH * aspect;
+          orthoCam.top = orthoHalfH;
+          orthoCam.bottom = -orthoHalfH;
+          orthoCam.updateProjectionMatrix();
+          orthoCam.position.set(orbit.target.x, 30, orbit.target.z);
+          orthoCam.up.set(0, 0, -1);
+          orthoCam.lookAt(orbit.target.x, 0, orbit.target.z);
+        } else if (viewMode === 'walk') {
+          activeCam = perspCam;
+          perspCam.aspect = aspect;
+          perspCam.updateProjectionMatrix();
+          perspCam.position.copy(walk.pos);
+          const dir = new THREE.Vector3(
+            -Math.sin(walk.yaw) * Math.cos(walk.pitch),
+            Math.sin(walk.pitch),
+            -Math.cos(walk.yaw) * Math.cos(walk.pitch)
+          );
+          perspCam.lookAt(walk.pos.clone().add(dir));
+        }
+        activeCam.updateMatrixWorld();
+        dirty = true;
+      }
+
+      function setTechoVisible(v) {
+        const t = cadLayers.find((l) => l.id === 'Techo');
+        if (t) {
+          t.visible = v;
+          t.rayMesh.visible = v;
+          if (t.checkbox) t.checkbox.checked = v;
+        }
+      }
+
+      function setMode(mode) {
+        viewMode = mode;
+        document.getElementById('btn-orbit').classList.toggle('active', mode === 'orbit');
+        document.getElementById('btn-top').classList.toggle('active', mode === 'top');
+        document.getElementById('btn-walk').classList.toggle('active', mode === 'walk');
+        if (mode === 'walk') {
+          setTechoVisible(true);
+          setClipHeight(3.05);
+        } else {
+          setTechoVisible(false);
+        }
+        updateCameras();
+      }
+
+      function setClipHeight(v) {
+        clipHeight = v;
+        document.getElementById('clip-slider').value = String(v);
+        document.getElementById('clip-val').textContent = v.toFixed(2) + ' m';
+        dirty = true;
+      }
+
+      function applyPreset(name) {
+        if (name === 'top') {
+          orbit.target.set(0, 0, -0.3);
+          orthoHalfH = 11.8;
+          setMode('top');
+        } else if (name === 'inside') {
+          // Exact perspective like the user's Blender screenshot!
+          walk.pos.set(0.0, 1.60, 7.6);
+          walk.yaw = 0.0;
+          walk.pitch = -0.04;
+          setMode('walk');
+        } else if (name === 'north') {
+          setMode('orbit');
+          orbit.target.set(0, 0.7, -5.8);
+          orbit.yaw = -0.58; orbit.pitch = 0.62; orbit.dist = 11.0;
+        } else if (name === 'south') {
+          setMode('orbit');
+          orbit.target.set(0, 0.7, 6.8);
+          orbit.yaw = -0.62; orbit.pitch = 0.60; orbit.dist = 9.5;
+        } else {
+          setMode('orbit');
+          orbit.target.set(0, 0.6, -0.3);
+          orbit.yaw = -0.68; orbit.pitch = 0.66; orbit.dist = 19.2;
+        }
+        updateCameras();
+      }
+
+      // Pointer & Keyboard Controls
+      let isDragging = false, dragMoved = false, dragBtn = 0, prevX = 0, prevY = 0;
+      window.addEventListener('contextmenu', (e) => { if (!e.target.closest('.card')) e.preventDefault(); });
+      window.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.card')) return;
+        isDragging = true; dragMoved = false; dragBtn = e.button;
+        prevX = e.clientX; prevY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        updateHoverRay(e);
+        if (!isDragging) return;
+        const dx = e.clientX - prevX, dy = e.clientY - prevY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+        prevX = e.clientX; prevY = e.clientY;
+
+        const isPan = dragBtn === 2 || dragBtn === 1 || e.shiftKey || viewMode === 'top';
+        if (viewMode === 'walk') {
+          walk.yaw -= dx * 0.004;
+          walk.pitch = Math.max(-1.35, Math.min(1.35, walk.pitch - dy * 0.004));
+        } else if (viewMode === 'top') {
+          const scale = (orthoHalfH * 2) / window.innerHeight;
+          orbit.target.x -= dx * scale;
+          orbit.target.z -= dy * scale;
+        } else if (isPan) {
+          const panSpeed = orbit.dist * 0.0014;
+          const right = new THREE.Vector3(Math.cos(orbit.yaw), 0, -Math.sin(orbit.yaw));
+          const fwd = new THREE.Vector3(-Math.sin(orbit.yaw), 0, -Math.cos(orbit.yaw));
+          orbit.target.addScaledVector(right, -dx * panSpeed);
+          orbit.target.addScaledVector(fwd, dy * panSpeed);
+        } else {
+          orbit.yaw -= dx * 0.006;
+          orbit.pitch = Math.max(0.08, Math.min(1.52, orbit.pitch + dy * 0.006));
+        }
+        updateCameras();
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (isDragging && !dragMoved && e.button === 0 && measureMode && !e.target.closest('.card')) {
+          handleMeasureClick(e);
+        }
+        isDragging = false;
+      });
+      window.addEventListener('wheel', (e) => {
+        if (e.target.closest('.card')) return;
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.1 : 0.91;
+        if (viewMode === 'top') orthoHalfH = Math.max(2.0, Math.min(24.0, orthoHalfH * factor));
+        else if (viewMode === 'orbit') orbit.dist = Math.max(2.0, Math.min(45.0, orbit.dist * factor));
+        updateCameras();
+      }, { passive: false });
+
+      const keys = {};
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        keys[e.code] = true;
+        if (e.key === '1') applyPreset('iso');
+        if (e.key === '2') applyPreset('top');
+        if (e.key === '3') applyPreset('inside');
+        if (e.key === 'm' || e.key === 'M') toggleMeasure();
+      });
+      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+      // Measurement Tool
+      let measureMode = false, pendingPoint = null, lastHoverPt = null;
+      const measureSegments = [];
+      const raycaster = new THREE.Raycaster();
+      const mouseNDC = new THREE.Vector2();
+
+      function pickWorldPoint(e) {
+        mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouseNDC, activeCam);
+        const meshes = cadLayers.filter((l) => l.visible).map((l) => l.rayMesh);
+        if (meshes.length) {
+          rayGroup.updateMatrixWorld(true);
+          const hits = raycaster.intersectObjects(meshes, false);
+          for (const h of hits) {
+            if (h.point.y <= clipHeight + 0.02) return h.point;
+          }
+        }
+        const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const pt = new THREE.Vector3();
+        return raycaster.ray.intersectPlane(floorPlane, pt) ? pt : null;
+      }
+
+      function updateHoverRay(e) {
+        const pt = pickWorldPoint(e);
+        if (!pt) return;
+        lastHoverPt = pt;
+        document.getElementById('cur-xyz').textContent =
+          `X: ${pt.x.toFixed(2)}m · Z: ${pt.z.toFixed(2)}m · Alt: ${pt.y.toFixed(2)}m`;
+        if (measureMode && pendingPoint) {
+          const horiz = Math.hypot(pt.x - pendingPoint.x, pt.z - pendingPoint.z);
+          document.getElementById('measure-hint').textContent =
+            `Distancia horizontal: ${horiz.toFixed(2)} m — Clic para fijar`;
+          dirty = true;
+        }
+      }
+
+      function toggleMeasure(force) {
+        measureMode = typeof force === 'boolean' ? force : !measureMode;
+        pendingPoint = null;
+        document.getElementById('btn-measure').classList.toggle('measure-active', measureMode);
+        const hint = document.getElementById('measure-hint');
+        hint.style.display = measureMode ? 'inline' : 'none';
+        hint.textContent = 'Haz clic en el punto A y luego en el punto B';
+        dirty = true;
+      }
+
+      function handleMeasureClick(e) {
+        const pt = pickWorldPoint(e);
+        if (!pt) return;
+        if (!pendingPoint) {
+          pendingPoint = pt.clone();
+        } else {
+          measureSegments.push([pendingPoint.x, pendingPoint.y, pendingPoint.z, pt.x, pt.y, pt.z]);
+          const horiz = Math.hypot(pt.x - pendingPoint.x, pt.z - pendingPoint.z);
+          const mid = pendingPoint.clone().add(pt).multiplyScalar(0.5);
+          mid.y += 0.14;
+          addWorldLabel(mid, `${horiz.toFixed(2)} m`, 'measure', false);
+          pendingPoint = null;
+          document.getElementById('btn-clear-m').style.display = 'inline-flex';
+          document.getElementById('measure-hint').textContent = 'Medida guardada · Clic para medir otra';
+          dirty = true;
+        }
+      }
+
+      document.getElementById('btn-clear-m').addEventListener('click', () => {
+        measureSegments.length = 0;
+        for (let i = worldLabels.length - 1; i >= 0; i--) {
+          if (!worldLabels[i].persistent) {
+            worldLabels[i].el.remove();
+            worldLabels.splice(i, 1);
+          }
+        }
+        pendingPoint = null;
+        document.getElementById('btn-clear-m').style.display = 'none';
+        dirty = true;
+      });
+
+      // UI Bindings
+      document.getElementById('btn-orbit').addEventListener('click', () => applyPreset('iso'));
+      document.getElementById('btn-top').addEventListener('click', () => applyPreset('top'));
+      document.getElementById('btn-walk').addEventListener('click', () => applyPreset('inside'));
+      document.getElementById('btn-measure').addEventListener('click', () => toggleMeasure());
+
+      document.getElementById('clip-slider').addEventListener('input', (e) => setClipHeight(parseFloat(e.target.value)));
+      document.getElementById('chk-edges').addEventListener('change', (e) => { showEdges = e.target.checked; dirty = true; });
+      document.getElementById('chk-grid').addEventListener('change', (e) => { showGrid = e.target.checked; dirty = true; });
+      document.getElementById('chk-labels').addEventListener('change', (e) => {
+        const show = e.target.checked;
+        for (const m of zoneMarkers) m.el.style.display = show ? 'block' : 'none';
+      });
+      document.getElementById('chk-ghost').addEventListener('change', async (e) => {
+        showGhost = e.target.checked;
+        if (showGhost) await ensureGhostScan();
+        dirty = true;
+      });
+
+      document.getElementById('cam-iso').addEventListener('click', () => applyPreset('iso'));
+      document.getElementById('cam-inside').addEventListener('click', () => applyPreset('inside'));
+      document.getElementById('cam-north').addEventListener('click', () => applyPreset('north'));
+      document.getElementById('cam-south').addEventListener('click', () => applyPreset('south'));
+
+      window.addEventListener('resize', () => updateCameras());
+
+      function checkHash() {
+        const m = location.hash.match(/view=([a-z]+)/);
+        applyPreset(m ? m[1] : 'iso');
+      }
+      window.addEventListener('hashchange', checkHash);
+      checkHash();
+
+      let lastT = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        const speed = (keys['ShiftLeft'] || keys['ShiftRight'] ? 8.5 : 4.2) * dt;
+        const moveFwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+        const moveRight = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+        const moveUp = (keys['KeyE'] ? 1 : 0) - (keys['KeyQ'] ? 1 : 0);
+
+        if (moveFwd || moveRight || moveUp) {
+          if (viewMode === 'walk') {
+            const fwd = new THREE.Vector3(-Math.sin(walk.yaw), 0, -Math.cos(walk.yaw));
+            const right = new THREE.Vector3(Math.cos(walk.yaw), 0, -Math.sin(walk.yaw));
+            walk.pos.addScaledVector(fwd, moveFwd * speed);
+            walk.pos.addScaledVector(right, moveRight * speed);
+            walk.pos.y = Math.max(-1.5, Math.min(3.5, walk.pos.y + moveUp * speed));
+          } else if (viewMode === 'top') {
+            orbit.target.z -= moveFwd * speed * 1.5;
+            orbit.target.x += moveRight * speed * 1.5;
+          } else {
+            const fwd = new THREE.Vector3(-Math.sin(orbit.yaw), 0, -Math.cos(orbit.yaw));
+            const right = new THREE.Vector3(Math.cos(orbit.yaw), 0, -Math.sin(orbit.yaw));
+            orbit.target.addScaledVector(fwd, moveFwd * speed * 1.4);
+            orbit.target.addScaledVector(right, moveRight * speed * 1.4);
+            orbit.target.y += moveUp * speed;
+          }
+          updateCameras();
+        }
+
+        renderFrame();
+
+        const w = window.innerWidth, h = window.innerHeight;
+        for (const item of worldLabels) {
+          if (item.el.style.display === 'none') continue;
+          const v = item.pos.clone().project(activeCam);
+          if (v.z > 1 || v.z < -1) {
+            item.el.style.opacity = '0';
+          } else {
+            item.el.style.opacity = '1';
+            item.el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+            item.el.style.top = ((-v.y * 0.5 + 0.5) * h) + 'px';
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+
+      loadCleanModel().catch((err) => {
+        console.error(err);
+        document.getElementById('load-status').textContent = 'Error: ' + err.message;
+      });
+    })();
+  </script>
+</body>
+</html>
